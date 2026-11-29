@@ -1,5 +1,14 @@
 [
   {
+    "issue": 21,
+    "date": "2026-11-29",
+    "dateDisplay": "29 Nov 2026",
+    "slug": "2026-11-29.html",
+    "title": "Data Centres Head To Orbit As Sierra Hits $30B",
+    "desc": "The FCC cleared SpaceX to launch up to a million AI data centre satellites, Sierra raised $1.75B at a $30B valuation, OpenAI fixed a GPT-6.2 billing error that makes limits run out faster, and banned Nvidia Blackwell racks turned up in Shanghai.",
+    "tags": ["Infrastructure", "Funding", "Agents"]
+  },
+  {
     "issue": 20,
     "date": "2026-11-22",
     "dateDisplay": "22 Nov 2026",
