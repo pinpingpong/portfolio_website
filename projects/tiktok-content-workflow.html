@@ -5,14 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TikTok Content Workflow | Lim Pin Xiu</title>
-  <meta name="description" content="An agentic content workflow. Every week Claude proposes posts from my calendar and life, I tick what to make, and it builds them, carousel images included." />
+  <meta name="description" content="An agentic content workflow. Every week Claude proposes posts from my calendar and life, I tick what to make, and it builds them, carousel images and video edits included." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://limpinxiu-portfolio-website.vercel.app/projects/tiktok-content-workflow" />
   <meta name="theme-color" content="#09090b" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://limpinxiu-portfolio-website.vercel.app/projects/tiktok-content-workflow" />
   <meta property="og:title" content="TikTok Content Workflow | Lim Pin Xiu" />
-  <meta property="og:description" content="An agentic content workflow. Every week Claude proposes posts from my calendar and life, I tick what to make, and it builds them, carousel images included." />
+  <meta property="og:description" content="An agentic content workflow. Every week Claude proposes posts from my calendar and life, I tick what to make, and it builds them, carousel images and video edits included." />
   <meta property="og:image" content="https://limpinxiu-portfolio-website.vercel.app/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,12 +36,14 @@
     <header class="proj-header">
       <div class="section-label">AI Workflow</div>
       <h1 class="proj-title">TikTok Content Workflow</h1>
-      <p class="proj-line">An agentic content workflow. Every week Claude proposes posts from my calendar and life, I tick what to make, and it builds them, carousel images included.</p>
+      <p class="proj-line">An agentic content workflow. Every week Claude proposes posts from my calendar and life, I tick what to make, and it builds them, carousel images and video edits included.</p>
       <div class="card-stack">
         <span class="stack-tag">Claude Code</span>
         <span class="stack-tag">Notion MCP</span>
         <span class="stack-tag">Python</span>
         <span class="stack-tag">Playwright</span>
+        <span class="stack-tag">FFmpeg</span>
+        <span class="stack-tag">Pillow</span>
         <span class="stack-tag">SQLite</span>
         <span class="stack-tag">launchd</span>
       </div>
@@ -61,7 +63,7 @@
 <li><strong>Approve.</strong> I tick the items I want built, moved or added as ideas. Unticked items are ignored.</li>
 <li><strong>Build (on demand).</strong> One command builds only the ticked items:
    - <strong>Carousels:</strong> slide copy, caption, 5 hashtags, photos and rendered PNG slides, plus a paste-ready block in Notion.
-   - <strong>Videos:</strong> a title, caption and 5 hashtags, ready to paste over my own edit.</li>
+   - <strong>Videos:</strong> I piece the shots I want in CapCut and export them. A script finds the exports in my photo library, matches them to calendar rows, and cuts each one following a written editing guide: captions typed on in my style, original sound kept, and text shaded automatically when the footage behind it is bright or busy. Then the caption, 5 hashtags and a paste-ready block go into Notion.</li>
 <li><strong>Pick photos.</strong> For travel posts, a script reads a copy of my photo library's metadata, finds the trip by date and GPS (even which hotel, by where the phone spent the night), shortlists the best-rated shots and drops any photo with a detected face. I check a contact sheet before anything is used.</li>
 <li><strong>Render.</strong> Each carousel is a small JSON file. An HTML/CSS template turns it into 1080x1350 slides with a headless browser, in one of three colour themes (travel, lifestyle, review).</li>
 </ol>
@@ -73,6 +75,7 @@
 <li><strong>Rules, not vibes.</strong> A written rulebook sets my voice and hard rules: no em dashes, exactly 5 hashtags chosen for discovery, a verdict on every review, and posting days by theme. Specific rules are easy to check and fix most of what makes AI captions sound generic.</li>
 <li><strong>Private notes stay private.</strong> The scheduled job can read my planning notes but only writes public topics and loose timing to Notion. It never writes dates, names, amounts or anything about work, and access to raw files is blocked.</li>
 <li><strong>Render locally instead of using an image-generation API.</strong> Templates keep every post on brand, cost nothing, and use real photos instead of generated ones.</li>
+<li><strong>Editing judgement is written down, per video.</strong> My first batch forced every video under 10 seconds and felt rushed and choppy. I rewrote the guide: start from my own cut points, let a moment finish (a whale surfacing, a ship sailing out), keep every shot I picked, and pace each video for its content instead of one template.</li>
 <li><strong>Faceless by design.</strong> Faces are filtered out automatically, and serial numbers and licence plates are blurred. Reviews use only official artwork, credited on the slide.</li>
 </ul>
       </div>
@@ -81,7 +84,8 @@
         <ul>
 <li>Face detection misses some photos, so I still check each contact sheet.</li>
 <li>It runs only when my Mac is on, because the photos and notes are local.</li>
-<li>Posting is still manual. Next: video rough cuts from raw footage (local transcription plus automated trims).</li>
+<li>The video check works from still frames, so it can't judge motion. I watch every edit before posting.</li>
+<li>Posting is still manual. Next: feed TikTok watch time per video back into the editing guide.</li>
 </ul>
       </div>
     </article>
