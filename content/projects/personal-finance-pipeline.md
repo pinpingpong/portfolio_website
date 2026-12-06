@@ -26,6 +26,7 @@ highlights:
 - 'Multi-round PII redaction: found and fixed real leaks (two names, 52 name fragments, CPF over-redaction)'
 - Fixed sign conventions, separated bonus months, excluded $25K group travel fronted and reimbursed
 - 'Interactive HTML dashboard: KPIs, spend trends, category breakdown, editable goals & runway'
+- 'Money Wrapped: a Spotify Wrapped-style year in review built from the same pipeline'
 stack:
 - Python
 - Tesseract OCR
@@ -33,6 +34,7 @@ stack:
 - Claude
 - Data Cleaning
 - HTML Dashboard
+- JavaScript
 ---
 
 Turned 80 PDF bank statements across 5 Singapore banks into a clean, structured financial picture — with Claude handling the messy parts: OCR on scanned HSBC images, iterative PII redaction (caught real leaks along the way), and correcting mis-tagged transactions. Delivered a self-contained interactive dashboard with live goal-tracking for reno, travel, and wedding.
@@ -55,6 +57,14 @@ One command reruns everything when new statements arrive.
 *The interactive version: filter by account and date range to see cash over time, income against spending and where the money goes. Made-up numbers, same layout as my real one.*
 
 *The planning view, shown here with made-up numbers. My real data stays private. The Goals & Runway section is editable, so I can test what-ifs like a later reno or a bigger wedding budget.*
+
+## Money Wrapped
+
+The dashboard is for planning. Money Wrapped is the fun version: a year in review in the style of Spotify Wrapped, with a top "artist" (most-visited merchant), top "genres" (categories), biggest splurge, priciest month and card MVP. It's built on the same categories and exclusions as the dashboard, so the two never disagree. One command rebuilds it for any year.
+
+<iframe src="/demos/money-wrapped.html" title="Money Wrapped demo with illustrative data" loading="lazy" style="display:block;width:100%;max-width:400px;height:720px;margin:24px auto 8px;border:0;border-radius:18px;"></iframe>
+
+*Tap or use arrow keys to step through. Made-up persona and merchants, same builder as my real one. [Open full screen](/demos/money-wrapped.html).*
 
 ## Key decisions
 

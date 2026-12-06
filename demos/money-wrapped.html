@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Wrapped</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b0b0f; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; color: #fff; overflow: hidden; }
+  .stage { position: fixed; inset: 0; margin: auto; width: min(100%, 460px); height: min(100%, 860px); border-radius: 18px; overflow: hidden; container-type: inline-size; }
+  @media (max-width: 500px) { .stage { border-radius: 0; height: 100vh; } }
+  .bars { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 5; }
+  .bar { flex: 1; height: 3px; background: rgba(255,255,255,.3); border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #fff; }
+  .bar.done i { width: 100%; }
+  .bar.on i { animation: fill var(--dur) linear forwards; }
+  .paused .bar.on i { animation-play-state: paused; }
+  @keyframes fill { to { width: 100%; } }
+  .slide { overflow-wrap: break-word; isolation: isolate; position: absolute; inset: 0; padding: 64px 28px 40px; display: flex; flex-direction: column; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .slide.on { opacity: 1; }
+  .slide.on .up { animation: up .7s cubic-bezier(.2,.8,.2,1) both; }
+  .slide.on .up:nth-child(2) { animation-delay: .15s; } .slide.on .up:nth-child(3) { animation-delay: .3s; }
+  .slide.on .up:nth-child(4) { animation-delay: .45s; } .slide.on .up:nth-child(5) { animation-delay: .6s; }
+  .slide.on .up:nth-child(6) { animation-delay: .75s; }
+  @keyframes up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  .kicker { font-size: 15px; font-weight: 700; letter-spacing: .02em; opacity: .85; margin-bottom: 14px; }
+  .big { font-size: clamp(40px, 14cqw, 64px); font-weight: 900; line-height: .95; letter-spacing: -.03em; }
+  .huge { font-size: clamp(52px, 19cqw, 88px); font-weight: 900; line-height: .9; letter-spacing: -.04em; }
+  .h { font-size: clamp(26px, 7.5cqw, 34px); font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
+  .p { font-size: 18px; font-weight: 500; line-height: 1.35; margin-top: 18px; opacity: .92; }
+  .small { font-size: 12px; opacity: .65; margin-top: 22px; line-height: 1.4; }
+  .list { margin-top: 22px; list-style: none; }
+  .list li { display: flex; align-items: baseline; gap: 14px; padding: 9px 0; font-size: 20px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,.15); }
+  .list .n { font-size: 26px; font-weight: 900; width: 26px; opacity: .6; }
+  .list .v { margin-left: auto; font-size: 15px; font-weight: 600; opacity: .8; white-space: nowrap; }
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 190px; margin-top: 26px; }
+  .chart div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 10px; font-weight: 700; }
+  .chart b { display: block; width: 100%; border-radius: 4px 4px 0 0; background: rgba(255,255,255,.35); transform-origin: bottom; }
+  .slide.on .chart b { animation: grow .8s cubic-bezier(.2,.8,.2,1) both; }
+  .chart b.hi { background: #fff; } .chart b.lo { background: #1ed760; }
+  .chart span { margin-top: 6px; opacity: .8; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .55; z-index: -1; }
+  .slide.on .blob { animation: drift 9s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(30px, -40px) scale(1.15) rotate(20deg); } }
+  .summary { background: rgba(0,0,0,.25); border-radius: 16px; padding: 20px; margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+  .summary .lab { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+  .summary .val { font-size: 19px; font-weight: 800; margin-top: 3px; line-height: 1.15; }
+  .summary .full { grid-column: 1 / -1; }
+  .tap { position: absolute; top: 0; bottom: 0; width: 35%; z-index: 4; cursor: pointer; }
+  .tap.l { left: 0; } .tap.r { right: 0; width: 65%; }
+  .hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 11px; opacity: .5; z-index: 3; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bars" id="bars"></div>
+  <div id="slides"></div>
+  <div class="tap l" id="prev"></div><div class="tap r" id="next"></div>
+  <div class="hint">tap or arrow keys · space to pause</div>
+</div>
+<script>
+const D={"year": 2025, "demo": true, "period": "1 Jan to 31 Dec 2025", "total_spend": "$37,372", "n_tx": "720", "per_month": "$3,106", "per_day": "$102", "cats": [["Travel", "$7,710", 21], ["Food & Dining", "$6,889", 18], ["Shopping", "$6,336", 17], ["Groceries", "$4,361", 12], ["Bills & Utilities", "$4,300", 12]], "uncat": "$0", "cat_note": "Card spend by category.", "artist": "Boba Lab", "artist_visits": 72, "artist_spend": "$456", "artist_avg": "$6.34", "artist_peak": "January", "artist_peak_n": 9, "artist_weeks": "1.4", "top5": [["Boba Lab", 72, "$456"], ["Ridenow", 55, "$1,056"], ["Freshmart", 52, "$4,361"], ["Hawker Qr", 50, "$327"], ["Shophub Marketplace", 46, "$4,377"]], "splurge_name": "Island Cruise Co", "splurge_amt": "$2,380", "splurge_date": "6 December", "splurge_x": "375", "mon": [["Jan", 2321], ["Feb", 3008], ["Mar", 2298], ["Apr", 5711], ["May", 1698], ["Jun", 4529], ["Jul", 2265], ["Aug", 3877], ["Sep", 2653], ["Oct", 1839], ["Nov", 2620], ["Dec", 4554]], "mon_hi": "April", "mon_hi_v": "$5,711", "mon_lo": "May", "mon_lo_v": "$1,698", "day_top": "Saturday", "day_top_v": "$15,117", "day_low": "Tuesday", "day_low_v": "$2,247", "card": "Cashback Card", "card_n": 444, "card_v": "$13,039", "cards": [["Cashback Card", 444, "$13,039"], ["Rewards Card", 265, "$16,487"], ["Miles Card", 11, "$7,845"]], "transport_v": "$1,485", "mrt_n": 150, "mrt_v": "$428", "subs_v": "$863", "subs_top": [["Telco One Postpaid", "$456"], ["Streamflix", "$216"], ["Musicbox Premium", "$144"], ["Clouddrive Storage", "$48"]], "food_v": "$6,889", "food_n": 274, "my_n": 6, "income": "$85,956", "save_rate": 57, "nw_from": null, "nw_from_d": "", "nw_to": null, "nw_to_d": "", "nw_delta": null, "nw_delta_ex": null};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const blobs = (a, b) => `<div class="blob" style="width:340px;height:340px;background:${a};top:-90px;right:-120px"></div><div class="blob" style="width:260px;height:260px;background:${b};bottom:-70px;left:-90px"></div>`;
+const li = rows => `<ol class="list up">${rows.map((r, i) => `<li><span class="n">${i + 1}</span><span>${esc(r[0])}</span><span class="v">${esc(r[1])}</span></li>`).join('')}</ol>`;
+const maxM = Math.max(...D.mon.map(x => x[1])), minM = Math.min(...D.mon.map(x => x[1]));
+
+const S = [
+  { bg: 'linear-gradient(160deg,#1db954,#0b3d2c)', fx: blobs('#c6f432', '#0d7a43'), dur: 5, html: `
+    <div class="kicker up">${D.demo ? 'Illustrative data · ' : ''}${esc(D.period)}</div>
+    <div class="huge up">Your ${D.year}<br>Money<br>Wrapped</div>
+    <div class="p up">Every swipe, tap and PayNow. Let's see what kind of spender you were.</div>` },
+  { bg: 'linear-gradient(160deg,#ff4f8b,#6b1a7a)', fx: blobs('#ffb3d1', '#3b0a5c'), dur: 6, html: `
+    <div class="kicker up">This year you spent</div>
+    <div class="huge up">${D.total_spend}</div>
+    <div class="p up">across <b>${D.n_tx}</b> transactions. That's about <b>${D.per_month}</b> a month, or <b>${D.per_day}</b> every single day.</div>
+    <div class="small up">Excludes card bill payments, own-account transfers, investments, insurance-linked plans and reno payments from savings.</div>` },
+  { bg: 'linear-gradient(160deg,#4e2ecf,#140b3d)', fx: blobs('#8f7cff', '#2b1aa3'), dur: 7, html: `
+    <div class="kicker up">Your top genres</div>
+    <div class="h up">Where the money went</div>
+    ${li(D.cats.map(c => [c[0], c[1] + ' · ' + c[2] + '%']))}
+    <div class="small up">${esc(D.cat_note)}</div>` },
+  { bg: 'linear-gradient(160deg,#ff9f1c,#b8321a)', fx: blobs('#ffe066', '#8a1c0c'), dur: 7, html: `
+    <div class="kicker up">Your top artist of ${D.year}</div>
+    <div class="huge up">${esc(D.artist)}</div>
+    <div class="p up"><b>${D.artist_visits}</b> transactions, <b>${D.artist_spend}</b>. About <b>${D.artist_weeks}</b> a week, ${D.artist_avg} a go.</div>
+    <div class="p up">Peak obsession: <b>${D.artist_peak}</b>, with ${D.artist_peak_n} in one month.</div>` },
+  { bg: 'linear-gradient(160deg,#00b4d8,#023e8a)', fx: blobs('#90e0ef', '#03045e'), dur: 7, html: `
+    <div class="kicker up">Your top 5, by visits</div>
+    <div class="h up">On repeat</div>
+    ${li(D.top5.map(t => [t[0], t[1] + 'x · ' + t[2]]))}
+    <div class="small up">Bus/MRT left out, or it would win by a mile.</div>` },
+  { bg: 'linear-gradient(160deg,#f72585,#3a0ca3)', fx: blobs('#ff8fab', '#7209b7'), dur: 6, html: `
+    <div class="kicker up">Biggest single splurge</div>
+    <div class="big up">${esc(D.splurge_name)}</div>
+    <div class="huge up" style="margin-top:14px">${D.splurge_amt}</div>
+    <div class="p up">on ${D.splurge_date}. That's roughly ${D.splurge_x} ${esc(D.artist)} runs in one go.</div>` },
+  { bg: 'linear-gradient(160deg,#2a9d8f,#173b45)', fx: blobs('#8ce99a', '#0b2530'), dur: 8, html: `
+    <div class="kicker up">Month by month</div>
+    <div class="h up">${D.mon_hi} went hard. ${D.mon_lo} chilled.</div>
+    <div class="chart up">${D.mon.map(x => `<div><b class="${x[1] === maxM ? 'hi' : x[1] === minM ? 'lo' : ''}" style="height:${Math.max(4, x[1] / maxM * 100)}%"></b><span>${x[0]}</span></div>`).join('')}</div>
+    <div class="p up">Peak ${D.mon_hi_v} in ${D.mon_hi}, low ${D.mon_lo_v} in ${D.mon_lo}.</div>` },
+  { bg: 'linear-gradient(160deg,#ffbe0b,#fb5607)', fx: blobs('#fff3b0', '#c1121f'), dur: 6, html: `
+    <div class="kicker up">Your spending personality</div>
+    <div class="big up">${esc(D.day_top)}<br>energy</div>
+    <div class="p up">${esc(D.day_top)} was your biggest day: <b>${D.day_top_v}</b> all year. ${esc(D.day_low)} was the rest day at <b>${D.day_low_v}</b>.</div>` }
+    ,
+  { bg: 'linear-gradient(160deg,#3a86ff,#14213d)', fx: blobs('#a2d2ff', '#1d3557'), dur: 7, html: `
+    <div class="kicker up">Card MVP</div>
+    <div class="h up">${esc(D.card)}</div>
+    ${li(D.cards.map(c => [c[0].replace(/ (World )?Master ?[Cc]ard| Card$/g, ''), c[1] + ' swipes · ' + c[2]]))}
+    <div class="small up">Card purchases only.</div>` },
+  { bg: 'linear-gradient(160deg,#e63946,#370617)', fx: blobs('#ff99a3', '#6a040f'), dur: 7, html: `
+    <div class="kicker up">The daily grind</div>
+    <div class="big up">${D.food_n} meals & drinks</div>
+    <div class="p up">Food & Dining on card: <b>${D.food_v}</b>.</div>
+    <div class="p up"><b>${D.mrt_n}</b> Bus/MRT charges (${D.mrt_v}). All transport: <b>${D.transport_v}</b>.</div>
+    <div class="p up"><b>${D.my_n}</b> transactions over the Causeway or in Malaysia.</div>` },
+  { bg: 'linear-gradient(160deg,#7b2cbf,#240046)', fx: blobs('#c77dff', '#10002b'), dur: 6, html: `
+    <div class="kicker up">Subscriptions & telco</div>
+    <div class="huge up">${D.subs_v}</div>
+    ${li(D.subs_top)}` },
+  ...(D.demo ? [] : [{ bg: 'linear-gradient(160deg,#1db954,#004d40)', fx: blobs('#b9fbc0', '#00332c'), dur: 7, html: `
+    <div class="kicker up">Meanwhile, money in</div>
+    <div class="big up">${D.income}</div>
+    <div class="p up">came in. After tracked spending, you kept about</div>
+    <div class="huge up">${D.save_rate}%</div>
+    <div class="small up">Income includes bonus months. Investments and reno deposits are excluded from spend, so this is the share not consumed.</div>` }]),
+  ...(D.nw_delta ? [{ bg: 'linear-gradient(160deg,#ffd60a,#ff7b00)', fx: blobs('#fff', '#d00000'), dur: 7, html: `
+    <div class="kicker up" style="color:#1a1a1a">Net worth, ${D.nw_from_d} to ${D.nw_to_d}</div>
+    <div class="huge up" style="color:#1a1a1a">+${D.nw_delta}</div>
+    <div class="p up" style="color:#1a1a1a">${D.nw_from} to <b>${D.nw_to}</b> including CPF. Ex-CPF: +${D.nw_delta_ex}.</div>
+    <div class="small up" style="color:#1a1a1a">Includes market moves, not just savings.</div>` }] : []),
+  { bg: 'linear-gradient(160deg,#121212,#2b2b2b)', fx: blobs('#1db954', '#4e2ecf'), dur: 30, html: `
+    <div class="kicker up">${D.year} Money Wrapped</div>
+    <div class="summary up">
+      <div class="full"><div class="lab">Total spent</div><div class="val" style="font-size:34px">${D.total_spend}</div></div>
+      <div><div class="lab">Top artist</div><div class="val">${esc(D.artist)}</div></div>
+      <div><div class="lab">Top genre</div><div class="val">${esc(D.cats[0][0])}</div></div>
+      <div><div class="lab">Biggest splurge</div><div class="val">${esc(D.splurge_name)}</div></div>
+      <div><div class="lab">Card MVP</div><div class="val">${esc(D.card.split(' ').slice(0, 2).join(' '))}</div></div>
+      <div><div class="lab">Priciest month</div><div class="val">${D.mon_hi}</div></div>
+      ${D.demo ? `<div><div class="lab">Big day</div><div class="val">${esc(D.day_top)}</div></div>` : `<div><div class="lab">Kept</div><div class="val">${D.save_rate}%</div></div>`}
+    </div>
+    <div class="small up">${D.demo ? 'Illustrative data from a made-up persona, run through the same builder as my real statements.' : 'Built from your own statements, locally. Data: ' + esc(D.period) + '.'}</div>` },
+];
+
+const slidesEl = document.getElementById('slides'), barsEl = document.getElementById('bars'), stage = document.getElementById('stage');
+S.forEach(s => {
+  slidesEl.insertAdjacentHTML('beforeend', `<section class="slide" style="background:${s.bg}">${s.fx}<div>${s.html}</div></section>`);
+  barsEl.insertAdjacentHTML('beforeend', `<div class="bar" style="--dur:${s.dur}s"><i></i></div>`);
+});
+// .up animations target children of the inner div
+const slides = [...slidesEl.children], bars = [...barsEl.children];
+let cur = -1, timer, paused = false, left = 0, startedAt = 0;
+function go(i) {
+  i = Math.max(0, Math.min(S.length - 1, i));
+  cur = i; clearTimeout(timer);
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  bars.forEach((b, k) => {
+    b.className = 'bar' + (k < i ? ' done' : '');
+    const n = b.firstChild; n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+  });
+  void bars[i].offsetWidth; bars[i].classList.add('on');
+  stage.classList.remove('paused'); paused = false;
+  schedule(S[i].dur * 1000);
+}
+function schedule(ms) { left = ms; startedAt = Date.now(); if (cur < S.length - 1) timer = setTimeout(() => go(cur + 1), ms); }
+function toggle() {
+  paused = !paused; stage.classList.toggle('paused', paused);
+  if (paused) { clearTimeout(timer); left -= Date.now() - startedAt; } else schedule(left);
+}
+document.getElementById('next').onclick = () => go(cur + 1);
+document.getElementById('prev').onclick = () => go(cur - 1);
+document.onkeydown = e => {
+  if (e.key === 'ArrowRight') go(cur + 1);
+  else if (e.key === 'ArrowLeft') go(cur - 1);
+  else if (e.key === ' ') { e.preventDefault(); toggle(); }
+};
+go(0);
+</script>
+</body>
+</html>
