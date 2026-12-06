@@ -1,5 +1,14 @@
 [
   {
+    "issue": 22,
+    "date": "2026-12-06",
+    "dateDisplay": "06 Dec 2026",
+    "slug": "2026-12-06.html",
+    "title": "Claude Goes On-Premises As Cursor Becomes Grok Build",
+    "desc": "AWS brought Claude into customers' own data centres and released its open-weight Ergo model at re:Invent, Cognition raised over $3B at a $78B valuation, SpaceX renamed Cursor as Grok Build, and AI stocks fell after a report that OpenAI's revenue is about 20% behind plan.",
+    "tags": ["AWS", "Funding", "Agents"]
+  },
+  {
     "issue": 21,
     "date": "2026-11-29",
     "dateDisplay": "29 Nov 2026",
