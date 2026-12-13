@@ -1,5 +1,14 @@
 [
   {
+    "issue": 23,
+    "date": "2026-12-13",
+    "dateDisplay": "13 Dec 2026",
+    "slug": "2026-12-13.html",
+    "title": "GPT-6.3 Astra Arrives As Gemini Brings Claude To Work",
+    "desc": "OpenAI shipped GPT-6.3 Astra with audio, video and a day-long Persistent mode, Google took its Gemini business agent global with Claude inside, Microsoft asked Congress for AI safety laws, and Exa raised $500M at a $7B valuation to build search for agents.",
+    "tags": ["Models", "Agents", "Policy"]
+  },
+  {
     "issue": 22,
     "date": "2026-12-06",
     "dateDisplay": "06 Dec 2026",
