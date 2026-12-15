@@ -90,7 +90,7 @@ def media_html(media, indent="            "):
                 f'{indent}  <figcaption>{cap}</figcaption>\n{indent}</figure>\n')
     if t == "video":
         inner = (f'<video src="/{media["src"]}" poster="/{media["poster"]}" muted loop playsinline '
-                 f'preload="none" aria-label="{esc(media["alt"])}"></video>')
+                 f'preload="none" data-auto aria-label="{esc(media["alt"])}"></video>')
         return (f'{indent}<figure class="row-media">\n{indent}  {inner}\n'
                 f'{indent}  <figcaption>{cap}</figcaption>\n{indent}</figure>\n')
     if t == "flow":
@@ -225,6 +225,13 @@ def page_html(p):
       <span>Questions? <a href="#" onclick="document.getElementById('chat-btn').click(); return false;">Ask my AI twin</a>.</span>
     </footer>
   </main>
+  <script>
+    /* Media videos play only while on screen (skipped for reduced motion) */
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {{
+      const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {{}}) : e.target.pause()), {{ threshold: 0.3 }});
+      document.querySelectorAll('video[data-auto]').forEach(v => vio.observe(v));
+    }}
+  </script>
 {CHAT}
 </body>
 </html>

@@ -104,6 +104,13 @@
       <span>Questions? <a href="#" onclick="document.getElementById('chat-btn').click(); return false;">Ask my AI twin</a>.</span>
     </footer>
   </main>
+  <script>
+    /* Media videos play only while on screen (skipped for reduced motion) */
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: 0.3 });
+      document.querySelectorAll('video[data-auto]').forEach(v => vio.observe(v));
+    }
+  </script>
   <!-- ── CHATBOT FLOAT BUTTON + PANEL ── -->
   <button id="chat-btn" aria-label="Chat with Pin Xiu AI twin">
     <svg class="chat-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
