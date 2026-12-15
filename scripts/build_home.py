@@ -34,6 +34,7 @@ COPY.update({
     "personal-finance-pipeline": ("Turns 80 bank statements from 5 banks into one dashboard that tracks big life goals.", "Personal system"),
     "inbox-cleanup-with-claude": ("A Claude skill I call when my inbox gets noisy: it finds promo senders in Gmail and Exchange and unsubscribes the ones I approve.", "100 lists cleared"),
     "photos-to-drive-archive-with-claude": ("A Claude Code workflow that moves my heaviest iCloud videos to Google Drive and checks every copy before I delete.", "23 GB freed"),
+    "3d-renovation-walkthrough": ("Walk through my flat in 3D and swap real paint, laminate, stone and vinyl finishes before anything gets built.", "Try it live"),
     "per-my-last-email": ("A satirical office survival game: survive a workplace bully, keep receipts, decide whether to speak up.", "Play v1"),
 })
 # Skill filters on the project index (draft mapping for review)
@@ -48,7 +49,7 @@ SKILLS = {
                                  "photos-to-drive-archive-with-claude"],
 }
 TYPE = {"projects": "AI App", "agents": "Agent", "tools": "App", "workflow": "Workflow"}
-INDEX_ORDER = ["renovation-ai-agent", "ai-twin-recruiter-chatbot", "personal-finance-pipeline", "ai-assisted-price-intelligence",
+INDEX_ORDER = ["renovation-ai-agent", "3d-renovation-walkthrough", "ai-twin-recruiter-chatbot", "personal-finance-pipeline", "ai-assisted-price-intelligence",
                "content-analytics-agent", "weekly-ai-digest-agent", "aws-ai-certification-tutor", "analyst-agent",
                "claude-usage-menu-bar", "per-my-last-email", "maplestory-r-idle-daily-agent", "career-interview-intelligence",
                "weekly-youtube-upload-tracker", "inbox-cleanup-with-claude", "photos-to-drive-archive-with-claude", "ai-bazi-reader", "tiktok-content-workflow", "tiktok-analytics-dashboard"]

@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTO 3D walkthrough</title>
+<meta name="claude:search" content="A 3D walkthrough of a five-room flat built from its floor plan, with carpentry and finishes placed as in the interior designer's renders. Walk room to room in first person or orbit a roofless dollhouse view, then click any wall, cabinet, floor or door to try a new colour. Save colour schemes and copy the colour list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#121212,#ecebe7);--mute:light-dark(#5f5e5a,#a9a8a3);--line:light-dark(#d8d8d4,#3a3a37);--soft:light-dark(#f1f1ee,#242422);--acc:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 340px;background:var(--bg);color:var(--ink);font:15px/1.45 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:38px;padding:0 12px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+#stage{position:relative;min-height:0;background:#d6e4ec}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#top{position:absolute;inset:12px 12px auto 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+#top h1{font-size:15px;font-weight:600;margin:0 6px 0 0;background:#121212;color:#fff;padding:8px 12px;border-radius:8px}
+.seg{display:flex;background:#fff;border-radius:8px;overflow:hidden;border:1px solid #d8d8d4}
+.seg button{border:0;border-radius:0;background:#fff;color:#121212}
+.seg button.on{background:var(--acc);font-weight:600}
+#rooms{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+#rooms button{flex:none;background:rgba(255,255,255,.92);color:#121212;border-color:#d8d8d4}
+#sel{position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 24px));background:rgba(255,255,255,.96);color:#121212;border-radius:10px;padding:10px 12px;display:grid;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+#sel .hd{display:flex;gap:10px;align-items:center}
+#sel b{font-weight:600}
+#sel .hd span{color:#5f5e5a;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+input[type=color]{width:44px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.hex{width:88px;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:16px;background:var(--bg);text-transform:uppercase}
+#sel .hex{background:#fff;color:#121212;border-color:#d8d8d4}
+#hint{position:absolute;right:12px;bottom:12px;background:rgba(18,18,18,.78);color:#fff;font-size:13px;padding:8px 12px;border-radius:8px;max-width:260px;transition:opacity .6s}
+#pad{position:absolute;right:16px;bottom:16px;display:none;grid-template:repeat(3,52px)/repeat(3,52px);gap:4px}
+#pad button{background:rgba(255,255,255,.88);color:#121212;font-size:20px;border-radius:12px;padding:0;user-select:none;-webkit-user-select:none}
+@media (pointer:coarse){#pad{display:grid}#hint{display:none}}
+#panel{overflow-y:auto;border-left:1px solid var(--line);padding:16px 16px 40px}
+#panel h2{font-size:22px;line-height:1.1;margin:0 0 4px;font-weight:600}
+#panel h3{font-size:13px;font-weight:600;margin:22px 0 6px;color:var(--mute)}
+#panel p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px 88px;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer}
+.row:hover{background:var(--soft)}
+.row.on{background:var(--acc);color:#121212}
+.row.on .hex{background:#fff;color:#121212}
+.row label{font-size:14px;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button.cur{background:var(--acc);color:#121212;border-color:var(--acc)}
+.save{display:flex;gap:6px;margin-top:8px}
+.save input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px;background:var(--bg)}
+.mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mine span{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mine span button{border:0;border-radius:0}
+.mine span button+button{border-left:1px solid var(--line);color:var(--mute)}
+textarea{width:100%;height:120px;margin-top:8px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);padding:8px}
+.lite{display:grid;gap:6px}
+.lite label{display:flex;gap:10px;align-items:center;font-size:14px}
+.lite input[type=range]{flex:1}
+small{color:var(--mute);font-size:13px}
+.lam{display:block;font-size:13px}.lam:empty{display:none}
+#lamSel,#stoneSel{height:40px;border:1px solid #d8d8d4;border-radius:8px;padding:0 8px;font-size:16px;background:#fff;color:#121212;max-width:100%}
+#tog{display:none}
+@media(max-width:760px){
+ body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ #panel{max-height:44dvh;border-left:0;border-top:1px solid var(--line)}
+ body.hide #panel{display:none}
+ #tog{display:inline-block}
+ #top h1{display:none}
+}
+@media (prefers-reduced-motion:reduce){#hint{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <canvas id="cv"></canvas>
+ <div id="top">
+  <h1>BTO 3D walkthrough</h1>
+  <div class="seg"><button id="mWalk" class="on">Walk</button><button id="mDoll">Dollhouse</button></div>
+  <button id="tog" style="background:#fff;color:#121212">Colours</button>
+  <div id="rooms"></div>
+ </div>
+ <div id="sel"><div class="hd"><b id="selName">Click any surface</b><span id="selNote">to change its colour</span></div><div class="hd" id="selRow" hidden><input type="color" id="selC" aria-label="Colour"><input class="hex" id="selH" aria-label="Hex code"><div class="chips" id="chips"></div></div><select id="lamSel" hidden aria-label="Lamitak laminate"></select><select id="stoneSel" hidden aria-label="Aximus sintered stone"></select></div>
+ <div id="hint">Drag to look · WASD or arrow keys to walk · Shift to go faster · click any wall, cabinet or floor to recolour it</div>
+ <div id="pad"><span></span><button data-k="f" aria-label="Forward">▲</button><span></span><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button></div>
+</div>
+<aside id="panel">
+ <h2>Colours</h2>
+ <p>Click a surface in the 3D view or a row here, then pick a colour. Changes save in this browser.</p>
+ <h3>Schemes</h3>
+ <div class="btns" id="presets"></div>
+ <div class="save"><input id="sname" placeholder="Name this scheme" aria-label="Scheme name"><button id="sbtn">Save</button></div>
+ <div class="mine" id="mine"></div>
+ <div id="groups"></div>
+ <h3>Desert modern notes</h3>
+ <p><b>Rule:</b> foyer floor is already terracotta. Add terracotta to one more big area only: kitchen lowers (A) or TV wall (B).</p>
+ <p><b>Bathrooms:</b> sand vertical zellige-style tiles, warm sand floor (no grey), stone or taupe vanity (no wood), brushed bronze or gunmetal taps, lit shower niche, backlit mirror. Master bath keeps the terracotta vanity wall; common bath all sand.</p>
+ <p><b>Before ordering:</b> check laminate samples against the actual foyer tile (same undertone). Ask for matte or textured terracotta, not gloss. Use 3000K lights. Hex codes are estimates from the Pinterest pins.</p>
+ <p><b>No wood tones</b> (feng shui): taupe, stone and charcoal replace walnut and oak. Doors are sand-taupe solid laminate; main door charcoal.</p>
+ <h3>Lighting</h3>
+ <div class="lite">
+  <label>Brightness <input type="range" id="lb" min="0.5" max="1.6" step="0.05" value="1"></label>
+  <div class="seg" style="align-self:start"><button id="lDay" class="on">Daylight</button><button id="lEve">Evening warm</button></div>
+ </div>
+ <h3>Share with ID</h3>
+ <div class="btns"><button id="copy">Copy colour list</button><button id="reset">Reset to ID render</button></div>
+ <textarea id="out" readonly hidden></textarea>
+ <h3>About this model</h3>
+ <p>Walls from the HDB 5-room plan dimensions. Carpentry placed from the SketchUp top view, finishes matched to the ID renders. Ceiling height assumed 2.65 m. Windows, solid TV and master east walls, and kitchen beam checked against the HDB virtual tour. Positions are approximate (±10 cm). Lamitak colours are sampled from their website swatch photos; pattern textures are drawn to approximate them. Screen colours differ from paint and laminate samples: confirm with physical swatches.</p>
+</aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const H=2.65,EYE=1.6;
+const GROUPS=[
+['Walls','wLiving','Living, dining, corridor','#E8DCC0'],
+['Walls','wTV','TV feature wall','#E8DCC0'],
+['Walls','wMaster','Master bedroom','#EADBBA'],
+['Walls','wBed1','Bedroom 1','#ECE6DA'],
+['Walls','wBed2','Bedroom 2','#ECE6DA'],
+['Walls','wKitchen','Kitchen','#E8DCC0'],
+['Walls','wBath','Bathroom wall tiles','#D6CFC4'],
+['Walls','ceil','Ceiling','#F4F1EA'],
+['Carpentry','tall','Foyer + living tall cabinets','#CFC9C1'],
+['Carpentry','dining','Peninsula + sideboard','#CFC9C1'],
+['Carpentry','kBase','Kitchen base + tall units','#D3CCC2'],
+['Carpentry','kUpper','Kitchen upper cabinets','#D3CCC2'],
+['Carpentry','counter','Kitchen countertop','#E6DED4'],
+['Carpentry','splash','Kitchen backsplash','#E3D5C3'],
+['Carpentry','robe','Master wardrobe','#C9B7A8'],
+['Carpentry','vanity','Master vanity desk','#DCCAB4'],
+['Carpentry','bathVan','Bathroom vanities','#D6D1C9'],
+['Carpentry','trim','Accent lines (bronze)','#A47A52'],
+['Floors + doors','vinyl','Vinyl: living, dining, corridor, bedrooms','#D1C8BB'],
+['Floors + doors','floor','Tiles: kitchen, yard, shelter','#DCD7CE'],
+['Floors + doors','foyer','Foyer terracotta','#A65B3F'],
+['Floors + doors','bathFloor','Bathroom floor','#B7B1A8'],
+['Floors + doors','door','Room doors','#5E4433'],
+['Floors + doors','mainDoor','Main door','#9C6B45']];
+const DEF=Object.fromEntries(GROUPS.map(g=>[g[1],g[3]]));
+const NAME=Object.fromEntries(GROUPS.map(g=>[g[1],g[2]]));
+const PRESETS={
+ 'ID render':{},
+ "Your samples: Claude's combo":{wLiving:'#E9DBC8',wTV:'#D5BFA4',wMaster:'#E4CEB8',wBed1:'#EBE4D7',wBed2:'#EBE4D7',wKitchen:'#E9DBC8',wBath:'#D8C6B0',ceil:'#F0ECE3',tall:'#D2CBB7',dining:'#A75432',kBase:'#A75432',kUpper:'#ECE9E0',counter:'#E5DCD5',splash:'#DADAD8',robe:'#CBC4B2',vanity:'#CFBAA9',bathVan:'#CCCAB9',trim:'#9C7A55',floor:'#D9CFC0',bathFloor:'#CBBBA7',door:'#DBD4B8',mainDoor:'#797367'},
+ "Claude's pick: Lamitak":{wLiving:'#E9DCC8',wTV:'#DCC7AE',wMaster:'#E2C8B4',wBed1:'#EEE6D9',wBed2:'#EEE6D9',wKitchen:'#E9DCC8',wBath:'#D8C6B0',ceil:'#F3EEE6',tall:'#D9D4BE',dining:'#AD6A40',kBase:'#AD6A40',kUpper:'#EEEBE4',counter:'#EAE3D8',splash:'#EAE3D8',robe:'#CFC1B4',vanity:'#D4B7A9',bathVan:'#CCCAB9',trim:'#9C7A55',floor:'#D9CFC0',bathFloor:'#CBBBA7',door:'#E7DBC5',mainDoor:'#544F4B'},
+ "Claude's pick: sun-baked plaster":{wLiving:'#E9DCC8',wTV:'#DCC7AE',wMaster:'#E2C8B4',wBed1:'#EEE6D9',wBed2:'#EEE6D9',wKitchen:'#E9DCC8',wBath:'#D8C6B0',ceil:'#F3EEE6',tall:'#E6DDD0',dining:'#B06A52',kBase:'#B06A52',kUpper:'#EFE8DD',counter:'#EAE3D8',splash:'#EAE3D8',robe:'#D9C9B8',vanity:'#C9A894',bathVan:'#B8AC9E',trim:'#9C7A55',floor:'#D9CFC0',bathFloor:'#CBBBA7',door:'#E3D6C3',mainDoor:'#3A3633'},
+ 'Desert A: terracotta kitchen':{wLiving:'#EDE3D3',wTV:'#E2CDB5',wMaster:'#E4CDB8',wBed1:'#EDE3D3',wBed2:'#EDE3D3',wKitchen:'#EDE3D3',wBath:'#D9C7B1',ceil:'#F4EFE6',tall:'#E9E1D5',dining:'#B7A99A',kBase:'#B8735F',kUpper:'#F3EEE7',counter:'#ECE6DC',splash:'#E3D6C6',robe:'#D9CBBB',vanity:'#B7A99A',bathVan:'#CDBFAE',floor:'#D9D0C3',bathFloor:'#CBBBA7',door:'#CFC3B4',mainDoor:'#3A3633'},
+ 'Desert B: terracotta TV wall':{wLiving:'#EDE3D3',wTV:'#B8735F',wMaster:'#C8CAB6',wBed1:'#EDE3D3',wBed2:'#EDE3D3',wKitchen:'#EDE3D3',wBath:'#D9C7B1',ceil:'#F4EFE6',tall:'#E9E1D5',dining:'#B7A99A',kBase:'#B7A99A',kUpper:'#F3EEE7',counter:'#ECE6DC',splash:'#E3D6C6',robe:'#E9E1D5',vanity:'#B8735F',bathVan:'#CDBFAE',floor:'#D9D0C3',bathFloor:'#CBBBA7',door:'#CFC3B4',mainDoor:'#3A3633'},
+ 'Sage + cream':{wLiving:'#ECE6D6',wTV:'#B9C2AC',wMaster:'#D7DCCA',wKitchen:'#ECE6D6',tall:'#E9E3D5',dining:'#A3AE95',kBase:'#A3AE95',kUpper:'#ECE6D9',robe:'#E9E3D5',vanity:'#A3AE95',trim:'#B39467'}};
+const LAM=[
+['Nude Pro','ATS 11132 M','#ECE9E0',0,1],['Mood','SCA 1103D','#D6D2B9',0,1],['Mood Pro','ATS 11103 M','#DBD4B8',0,1],['Champagne Dune','TSP 11133NC','#E1D8C7','fabric',1],['Peach','SCT 15153VU','#F8CFBD',0,1],['Nougat','SCA 5123D','#CFBAA9',0,1],['Taupe Pro','ATS 11150 M','#797367',0,1],['Sepia','SCT 15118VU','#957661',0,1],['Camel','SCA 5129D','#AC7E4D',0,1],['Cider','SCT 15160VU','#AD6A40',0,1],['Cello','SCT 11162LU','#9D552F',0,1],['Cello Dune','TSP 11162NC','#A75432','fabric',1],['Passion','SCT 11112LU','#5E3533',0,1],
+['Salt Microcement','DXP 11390MD','#D9D4BE','cement',1],['Mood Microcement','DXP 11391MD','#D2CBB7','cement',1],['Claude Béton','DXP 1369K','#C3C0B5','cement',1],['Lucio Ercolano Core','CCP 1360K','#C4BDAA','cement',1],['Dario Ramblas','DXP 1329C','#B4AF9E','trav',1],['Lissoni Travertine Pro','ATP 11383 M','#CCCAB9','trav',1],['Oyster Genesis','DXP 1380XM','#C7B7A0','trav',1],['Raven Genesis','DXP 1382XM','#32302F','cement',1],['Luca Marmo Flavio','DXP 1334K','#645E54','trav',1],['Fico Florentina Marble','DXP 4320G','#6E655C','trav',1],['Beige Escher','DXP 1375K','#EAE4CC','fabric',1],['Bianco Caraceni','DXO 11337D','#CBC4B2','fabric',1],['Bruno Caraceni','DXO 11338D','#948977','fabric',1],['Stoffa Crema','DXO 15337D','#E4DDC3','fabric',1],
+['Nude','SCA 1132D','#EEEBE4'],['Picket','SCA 9500D','#F2F3EE'],['Linen','SCA 5142D','#E6DED1'],['Laze','SCA 5125D','#E7DBC5'],['Vanilla','SCA 1125D','#E6D6BF'],['Champagne','SCA 1133D','#F2EAD5'],['Irish','SCA 1134D','#CFC1B4'],['Oyster','SCA 1119D','#CFBCAB'],['Elodie','SCX 1167D','#D4B7A9'],['Rosy','SCT 15154VU','#C79890'],['Lunar','SCA 5143D','#C3C0BB'],['Dove','SCA 1137D','#BAB7B0'],['Truffle','SCT 11165LU','#544F4B'],['Cloudy Cement','DXP 11386BS','#D9D3BD','cement'],['Kuroki','DXO 1349DC','#ADA79D','cement']];
+const LAMG=['tall','dining','kBase','kUpper','robe','vanity','bathVan','door','mainDoor'];
+const lamOf=h=>LAM.find(l=>l[2]===h);
+const STONE=[
+['Yamuna','AP51','#DCD8CF','Polished'],
+['Calacata Gold','AP52','#F8F8F7','Polished'],
+['Calacatta Royal','AP62','#F9F4EF','Polished'],
+['Royal White','AP63','#FCFCFC','Polished'],
+['Statuario Delicato','AP66','#FAFAFA','Polished'],
+['Apuano','AX01','#FBFBFA','Satin'],
+['Invictus','AX05','#2D2F36','Satin'],
+['Castillo','AX13','#B5AFB1','Satin'],
+['Ostrava','AX14','#6A677C','Satin'],
+['Aramis','AX16','#F9F9F9','Satin'],
+['Firenze','AX19','#F4F7F6','Satin'],
+['Atticus','AX21','#FBFAFA','Satin'],
+['Solaris','AX22','#FBFBFB','Satin'],
+['Equinox','AX23','#E5DCD5','Satin'],
+['Tribeca','AX24','#CFCAC6','Satin'],
+['Makina','AX25','#2E2C37','Satin'],
+['Sorano','AX26','#EBEDED','Satin'],
+['Pinara','AX27','#F2EFE6','Satin'],
+['Camouflage','AX76','#DED9D5','Satin'],
+['Roman Travertino','AS35','#E4DFDA','Travertino'],
+['Premium Travertino','AS57','#EFEDEE','Travertino'],
+['Travertino Milano','AS104','#F3F5F2','Travertino'],
+['Infinity Travertino','AS105','#DDD8CC','Travertino'],
+['Travertine Beige','AX73','#DADAD8','Travertino'],
+['Travertino Silver','EK69','#918574','Travertino'],
+['Limestone Beige','AS58','#E7DED3','Limestone'],
+['Limestone Grey','AS59','#B6B4B5','Limestone'],
+['Limestone White','AS67','#EAE8E6','Limestone'],
+['Limestone Cream','AS68','#EEE7E1','Limestone'],
+['Plasentina Beige','AS44','#E5E0DC','Elements'],
+['Kotan White','AS47','#F9F6F1','Elements'],
+['Illumina Stone','AS55','#979693','Elements'],
+['Metal Silver','AS60','#CCCCC9','Elements'],
+['Metal Olive','AS61','#6B736B','Elements'],
+['Mirage','AS70','#EBE9E8','Elements'],
+['Caterina','AS90','#F4ECDE','Elements'],
+['Pedra Lava','AS98','#3D3D39','Elements'],
+['Cement Bianco','AS100','#E5E2DD','Elements'],
+['Ecru Terra','AS101','#C7BBAB','Elements'],
+['Corvino','AX20','#231F20','Monochrome'],
+['Khaki','AX40','#BEB0A3','Monochrome'],
+['Moka','AX41','#574A41','Monochrome'],
+['White Travertine','TX201','#E3DFDA','Distinct 20mm'],
+['Rose Gold','TX202F','#F5F5F3','Distinct 20mm'],
+['Rhine River','TX203F','#FAF9F9','Distinct 20mm'],
+['Laurent','TX205F','#2E2C2B','Distinct 20mm'],
+['Brazilianite','TX206','#E0D1BE','Distinct 20mm'],
+['Atys Grey','TX207','#E3E1D8','Distinct 20mm'],
+['Cevvo White','TX208','#EBE7DE','Distinct 20mm'],
+['Cevvo Beige','TX209','#E5DDCB','Distinct 20mm']];
+
+const VINYL=[
+['Ceniza', 'AC001', '#ADABA6', 'Large format tile (stone look)', 0.9],
+['Agenta', 'AC002', '#C7B9AD', 'Large format tile (stone look)', 0.9],
+['Fog', 'AC005', '#A09F9E', 'Large format tile (stone look)', 0.9],
+['Greige', 'AC006', '#C7BFB6', 'Large format tile (stone look)', 0.9],
+['Carbon', 'AC007', '#757272', 'Large format tile (stone look)', 0.9],
+['Vox', 'AC008', '#E0DFDB', 'Large format tile (stone look)', 0.9],
+['Mink', 'AC009', '#B6B0AB', 'Large format tile (stone look)', 0.9],
+['Damas', 'AC010', '#575655', 'Large format tile (stone look)', 0.9],
+['Hue Avorio', 'AC011', '#D7D0C3', 'Large format tile (stone look)', 0.9],
+['Hue Sabbia', 'AC012', '#D1C8BB', 'Large format tile (stone look)', 0.9],
+['Alabaster Cotton', 'AC230', '#C8BFB0', 'Large format 230mm plank', 1.0],
+['Nimbus Haze', 'AC231', '#C0B7A4', 'Large format 230mm plank', 1.0],
+['Ivory Willow', 'AC232', '#C2BEB5', 'Large format 230mm plank', 1.0],
+['Meadow Valley', 'AC233', '#A9896C', 'Large format 230mm plank', 1.0],
+['Rustic Saffron', 'AC234', '#BEA688', 'Large format 230mm plank', 1.0],
+['Acorn Pine', 'AC235', '#B5845A', 'Large format 230mm plank', 1.0],
+['Moonlit Eclipse', 'AC236', '#8B7865', 'Large format 230mm plank', 1.0],
+['Ayan', 'AT001', '#D8D8D2', 'Wood plank (wood look)', 1.2],
+['Hickory', 'AT002', '#CFBBA7', 'Wood plank (wood look)', 1.2],
+['Maple', 'AT003', '#C1A88C', 'Wood plank (wood look)', 1.2],
+['Oak', 'AT004', '#A88361', 'Wood plank (wood look)', 1.2],
+['Laurel', 'AT005', '#B2A393', 'Wood plank (wood look)', 1.2],
+['Heron', 'AT006', '#BEBCB7', 'Wood plank (wood look)', 1.2],
+['Wenge', 'AT008', '#61463A', 'Wood plank (wood look)', 1.2],
+['Denya', 'AT009', '#D2C4AC', 'Wood plank (wood look)', 1.2],
+['Elm', 'AT010', '#AC9D90', 'Wood plank (wood look)', 1.2],
+['Alps', 'AT011', '#D6D2C9', 'Wood plank (wood look)', 1.2],
+['Nogal', 'AT014', '#3F322B', 'Wood plank (wood look)', 1.2],
+['Serra', 'AT015', '#D8D1C7', 'Wood plank (wood look)', 1.2],
+['Velvet', 'AT016', '#B4AB9D', 'Wood plank (wood look)', 1.2],
+['Dusk', 'AT017', '#BC9D81', 'Wood plank (wood look)', 1.2],
+['Siena', 'AT018', '#785C48', 'Wood plank (wood look)', 1.2],
+['Auburn', 'AT019', '#87573F', 'Wood plank (wood look)', 1.2],
+['Ethereal', 'HC001', '#D1C7B5', 'Herringbone (wood look)', 0.9],
+['Scandi', 'HC002', '#D6BFA5', 'Herringbone (wood look)', 0.9],
+['Ember', 'HC003', '#B28A68', 'Herringbone (wood look)', 0.9],
+['Astra', 'HC004', '#A79E95', 'Herringbone (wood look)', 0.9]];
+const NIPPON=[
+['Sneaker White', '3173', '#FAF6EB', 'Off-whites'],
+['Tender Loving', 'NP OW 2219 P', '#F0EEE5', 'Off-whites'],
+['Cotton White', '1136', '#F8F2E2', 'Off-whites'],
+['Snow Flakes', '1164', '#FCF7F4', 'Off-whites'],
+['Whispering White', 'NP OW 1001 P', '#F7F2E4', 'Off-whites'],
+['White Lace', 'NP OW 1004 P', '#F0EADF', 'Off-whites'],
+['Bonito Flakes', 'NP N 3208 P', '#EDE9DC', 'Off-whites'],
+['Orchid White', '1139', '#F2ECEE', 'Off-whites'],
+['Lily White', '1137', '#F9F3E3', 'Off-whites'],
+['Bubbles', 'NP OW 2213 P', '#F0ECE3', 'Off-whites'],
+['Light Wings', 'NP OW 1005 P', '#F0E9DD', 'Off-whites'],
+['Quiet Poise', 'NP OW 2167 P', '#EDEAE9', 'Off-whites'],
+['Dreamland', '1149', '#FFFFED', 'Off-whites'],
+['Chalk White', '1135', '#F5EDE0', 'Off-whites'],
+['Rosepetal', '5083', '#F8F1DF', 'Off-whites'],
+['Orchid Petal', 'NP OW 2181 P', '#F4EDE9', 'Off-whites'],
+['Barley White', '1141', '#F4ECD5', 'Off-whites'],
+['Snow White', 'NP OW 1002 P', '#F3EBDA', 'Off-whites'],
+['Sky Beige', '1101', '#FBEDE2', 'Off-whites'],
+['Blush White', 'NP OW 2173 P', '#EEE8E8', 'Off-whites'],
+['Lilac White', '1138', '#EDECF1', 'Off-whites'],
+['Looking Glass', 'NP OW 2156 P', '#E6E8E8', 'Off-whites'],
+['Sail White', '1199', '#F6F3EC', 'Off-whites'],
+['Simply White', 'NP OW 2146 P', '#F5F6F0', 'Off-whites'],
+['Pearly Shell', '2153', '#E9E9E9', 'Off-whites'],
+['Tranquil Moment', 'NP OW 2274 P', '#E6E8E5', 'Off-whites'],
+['Pearl', '1152', '#F7F6E4', 'Off-whites'],
+['Smooth As Silk', '2152', '#EAE9E7', 'Off-whites'],
+['Sombre White', 'NP OW 2159 P', '#E2E6E9', 'Off-whites'],
+['Shooting Star', 'NP OW 2268 P', '#E5E9E2', 'Off-whites'],
+['Apple White', '1140', '#FBFAE8', 'Off-whites'],
+['Bone', 'NP OW 2273 P', '#E8E9E5', 'Off-whites'],
+['Silver Lake', 'NP OW 2157 P', '#E5E5E7', 'Off-whites'],
+['Tied Bow', 'NP OW 2271 P', '#E2EBE6', 'Off-whites'],
+['Snowcapped', 'NP OW 2253 P', '#EEF2E7', 'Off-whites'],
+['Violet Whisper', 'NP OW 1085 P', '#E4E3DE', 'Off-whites'],
+['Feather White', 'NP OW 2158 P', '#E1E3E7', 'Off-whites'],
+['Soothing Blue', 'NP OW 1057 P', '#E1EAE4', 'Off-whites'],
+['Lighted Up', 'NP OW 2270 P', '#E5E9E3', 'Off-whites'],
+['Leia White', 'NP OW 2161 P', '#E7E6E4', 'Off-whites'],
+['Intimate White', 'NP OW 1007 P', '#EAE3D6', 'Browns'],
+['Soft Tissue', 'NP OW 1011 P', '#EBE4D7', 'Browns'],
+['Peach Pinch', 'NP OW 1022 P', '#F2E4D2', 'Browns'],
+['Bare Blush', 'NP OW 1023 P', '#F6E5D3', 'Browns'],
+['Soft Marion', 'NP OW 1045 P', '#EAE1DF', 'Browns'],
+['Sands', 'NP N 3380 P', '#E5DCD1', 'Browns'],
+['Peekaboo', 'NP N 3199 P', '#E9DBC8', 'Browns'],
+['Victorian White', 'NP OW 1024 P', '#EFDFC9', 'Browns'],
+['Sweet Bread', 'NP N 3165 P', '#EDDBCC', 'Browns'],
+['Orchid Scent', 'NP OW 1047 P', '#E0D5D1', 'Browns'],
+['Wispy Bits', 'NP N 1859 P', '#E6D7C7', 'Browns'],
+['Old Pub', 'NP N 1866 P', '#E4D1B7', 'Browns'],
+['Shitake', 'NP N 1873 P', '#E4CEB8', 'Browns'],
+['Rose Fragrance', 'NP OW 1031 P', '#EDDCD2', 'Browns'],
+['Nature Walk', 'NP N 1880 P', '#D7C5BD', 'Browns'],
+['Old Photo', 'NP N 3201 P', '#D5BFA4', 'Browns'],
+['Tavern Buff', 'NP N 1867 P', '#D2BEA6', 'Browns'],
+['Light Mcintosh', 'NP N 1860 P', '#D5BFAC', 'Browns'],
+['Muted Nude', 'NP N 3167 P', '#E2CFC4', 'Browns'],
+['Bradford Beige', 'NP N 1887 P', '#CFB5AC', 'Browns'],
+['Barn House', 'NP N 3190 P', '#C8B194', 'Browns'],
+['Impression NPN', '1864', '#B8A492', 'Browns'],
+['Soft Fur NPN', '1874', '#C7AB96', 'Browns'],
+['Vintage Vase', '2386', '#DDB6A6', 'Browns'],
+['Weathered Brown', 'NP N 1895 P', '#C4AFAC', 'Browns'],
+['Stairstep', 'NP N 1868 T', '#BB9F82', 'Browns'],
+['Saddle Up', 'NP N 3192 D', '#A08A70', 'Browns'],
+['Wet Moccasin', 'NP R 1385 T', '#B88E75', 'Browns'],
+['Frontier Shadow', 'NP N 1892 P', '#BC9D96', 'Browns'],
+['Leather Belt', 'NP N 1881 T', '#B8A39B', 'Browns'],
+['Oak Parquet NPN', '1870', '#A07D58', 'Browns'],
+['Morsels', 'NP N 1863 D', '#8D7662', 'Browns'],
+['Sable Brown', 'NP N 1876 A', '#865E44', 'Browns'],
+['Ground Clove NPN', '1889', '#A07C73', 'Browns'],
+['Mushroom Brown', '1882', '#A58F87', 'Browns'],
+['Aged Whisky', 'NP N 3256 A', '#997546', 'Browns'],
+['Azuki Coffee', 'NP N 1862 A', '#705D4D', 'Browns'],
+['Wooden Door', 'NP N 3136 A', '#6D4C3F', 'Browns'],
+['Roxbury Brown', 'NP N 1891 D', '#8D675C', 'Browns'],
+['Old Boots', 'NP N 1884 D', '#89736B', 'Browns'],
+['Friar Tuck', 'NP N 1869 A', '#886A4C', 'Browns'],
+['Timber Logs', 'NP N 1855 A', '#675A4A', 'Browns'],
+['Painted Frame', 'NP N 1904 A', '#59473F', 'Browns'],
+['Newtowne Brown', 'NP N 1890 A', '#704F48', 'Browns'],
+['Nat King Cole', 'NP N 1911 D', '#726361', 'Browns'],
+['Ash White', 'NP OW 1082 P', '#E3E1D7', 'Neutrals'],
+['Polished Metal', 'NP N 3099 P', '#E3E3DE', 'Neutrals'],
+['Swansdown', '5075', '#E8E9E3', 'Neutrals'],
+['Silent Hour', 'NP N 3400 P', '#E7E1D7', 'Neutrals'],
+['Skyline', 'NP N 3016 P', '#E6E6E4', 'Neutrals'],
+['Peaceful White', 'NP OW 1009 P', '#EAE6D4', 'Neutrals'],
+['Nitro Gray', 'NP N 2984 P', '#E1E1DF', 'Neutrals'],
+['Cloudy Ofion', 'NP N 3401 P', '#DCD4CA', 'Neutrals'],
+['Plaster White', 'NP N 3173 P', '#E5DBD0', 'Neutrals'],
+['Orchid Garden', 'NP OW 1048 P', '#DCD8D4', 'Neutrals'],
+['Light Gauze', 'NP OW 1078 P', '#E3E1CF', 'Neutrals'],
+['Gray Dew', 'NP OW 1086 P', '#DDDBD5', 'Neutrals'],
+['Make Believe', 'NP N 3407 P', '#DBD3C8', 'Neutrals'],
+['Wall Arte', 'NP N 1865 P', '#DDCFC0', 'Neutrals'],
+['Silver Dollar', 'NP N 3343 P', '#DCD7D3', 'Neutrals'],
+['Woven Straw', 'NP N 3242 P', '#DFDAC7', 'Neutrals'],
+['Solitude', '5035', '#E0DAC7', 'Neutrals'],
+['Foggy Day', 'NP N 1858 P', '#CEC2B1', 'Neutrals'],
+['Birch Patina', 'NP N 1852 P', '#D4CCBF', 'Neutrals'],
+['Great Fortress', 'NP N 3344 P', '#C8C2BF', 'Neutrals'],
+['Natural Almond', 'NP N 1823 P', '#D3CAB3', 'Neutrals'],
+['Natural Cane', '8167', '#D9CCBC', 'Neutrals'],
+['Mural Piece', 'NP N 3216 P', '#C8BAA8', 'Neutrals'],
+['Oyster Grey', '1115', '#D1C3BA', 'Neutrals'],
+['Pure Gift', 'NP N 1928 P', '#B7B0AD', 'Neutrals'],
+['Wood Box', 'NP N 1822 T', '#B9AF91', 'Neutrals'],
+['Pebble Walk', 'NP N 1817 P', '#CEC4AC', 'Neutrals'],
+['Tool', 'NP N 3403 P', '#C3BBB0', 'Neutrals'],
+['Truffle Dip', 'NP N 3176 T', '#B5A194', 'Neutrals'],
+['Marshal\'s Fleet', 'NP N 3346 T', '#9C9595', 'Neutrals'],
+['Crete Barrel', 'NP N 1821 D', '#928665', 'Neutrals'],
+['Shipsgate', 'NP N 1857 T', '#B4A590', 'Neutrals'],
+['Rowing Boat', 'NP N 3217 P', '#BAAD9C', 'Neutrals'],
+['Stone Tower', '3398', '#9C948D', 'Neutrals'],
+['Amazing Touch', '1924', '#9D948D', 'Neutrals'],
+['Green Gallop', 'NP N 1828 D', '#8C8261', 'Neutrals'],
+['Tracking Tan', 'NP N 1854 D', '#95856B', 'Neutrals'],
+['Wooden Oar', 'NP N 3218 T', '#9E9383', 'Neutrals'],
+['Dark Horizon', 'NP N 3392 D', '#847A75', 'Neutrals'],
+['Serendipitous', 'NP N 1926 D', '#635D5C', 'Neutrals'],
+['Old Box', 'NP N 1820 A', '#776C4C', 'Neutrals'],
+['Brown Strokes', 'NP N 3219 A', '#706355', 'Neutrals'],
+['Mountain Gray', 'NP N 3406 D', '#766E62', 'Neutrals'],
+['Medieval Ages', 'NP N 3341 A', '#4B4145', 'Neutrals'],
+['Night Storm', 'NP N 3348 A', '#4C4546', 'Neutrals'],
+['Cloud Formation', 'NP N 1971 P', '#DCDBDB', 'Greys'],
+['Genteel', 'NP OW 1088 P', '#D8DBDA', 'Greys'],
+['Bluish Gray', 'NP N 3078 P', '#CED5D6', 'Greys'],
+['Bluebell White', '8159', '#E1E3E0', 'Greys'],
+['light Of Doves', 'NP N 3068 P', '#DEE2E0', 'Greys'],
+['White Lilac', 'NP OW 1050 P', '#F2EFF6', 'Greys'],
+['Pendulum Swing', 'NP N 3082 P', '#D1D4D6', 'Greys'],
+['Pinnacle Gray', 'NP N 3069 P', '#C8CFD1', 'Greys'],
+['Cool Drift', 'NP OW 1064 P', '#DADBDD', 'Greys'],
+['Special Touch', 'NP OW 1049 P', '#DBDBDD', 'Greys'],
+['Skyscraper', 'NP N 3092 P', '#D9D8D7', 'Greys'],
+['Zoom', 'NP N 3304 P', '#CBD0D5', 'Greys'],
+['Mexican Sky', 'NP N 3109 P', '#C6CED3', 'Greys'],
+['Ash Grey', '5037', '#D6D6D6', 'Greys'],
+['sray Glove', 'NP N 1991 P', '#C2C3C1', 'Greys'],
+['Battlestone', 'NP N 1915 P', '#D6CECE', 'Greys'],
+['Graycloth', 'NP N 1979 P', '#BABEC1', 'Greys'],
+['Light Pewter', 'NP N 1998 P', '#BBBEC1', 'Greys'],
+['Gray Suit', 'NP N 2027 P', '#C8C7C4', 'Greys'],
+['Evening in Siam', 'NP N 3012 P', '#C9C7C4', 'Greys'],
+['Burnt Ashes', '1917', '#A49CA1', 'Greys'],
+['Dockyard', 'NP N 3095 P', '#AFAFAF', 'Greys'],
+['Gray Cotton', 'NP N 1983 P', '#ABB3B7', 'Greys'],
+['Gray Shirt', 'NP N 2032 P', '#AFB2AB', 'Greys'],
+['sray Ashes', 'NP N 2041 P', '#C2C1BB', 'Greys'],
+['Rare Talent', 'NP N 1927 T', '#979394', 'Greys'],
+['Jumbo Elephant', 'NP N 3107 P', '#ABB1B6', 'Greys'],
+['Granite Gray', 'NP N 3110 P', '#A0A8AF', 'Greys'],
+['Smokey Wings', 'NP N 2029 T', '#8F928B', 'Greys'],
+['Dinosaur Gray', 'NP N 2042 P', '#ABAAA5', 'Greys'],
+['Braintree Road', 'NP N 1920 T', '#8B878B', 'Greys'],
+['Granite Rock NPN', '1980', '#717570', 'Greys'],
+['Gray Knight NPN', '2001', '#8F959C', 'Greys'],
+['Hardware Gray NPN', '2031', '#727570', 'Greys'],
+['smoking Gray NPN', '2045', '#8C878B', 'Greys'],
+['Stone Bench', 'NP N 3339 D', '#817C7F', 'Greys'],
+['Puritan Black', 'NP N 1982 D', '#63686F', 'Greys'],
+['Gray Hood', 'NP N 3071 D', '#717B82', 'Greys'],
+['Mysterious', '8151', '#495058', 'Greys'],
+['shaded Gray', 'NP N 3097 D', '#827C7F', 'Greys'],
+['Viking Gray', 'NP N 3340 D', '#6C6668', 'Greys'],
+['Bedrock Bottom', 'NP N 1981 A', '#505155', 'Greys'],
+['Mission Impossible', 'NP N 2996 D', '#606569', 'Greys'],
+['Crater Black', 'NP N 2030 A', '#53544F', 'Greys'],
+['darkest Hour', 'NP AC 3459 A', '#3D3E3F', 'Greys'],
+['Green Pass', 'NP OW 1073 P', '#E7F0D2', 'Greens'],
+['Green Whimsey', 'NP OW 1074 P', '#E1EAD1', 'Greens'],
+['Chill', '1118', '#EBF3DC', 'Greens'],
+['Winds of Change', 'NP BGG 2691 P', '#DEE7DB', 'Greens'],
+['Blue Swirl', 'NP OW 1068 P', '#D9EAE3', 'Greens'],
+['Gardenia', 'NP OW 1077 P', '#E5E8D8', 'Greens'],
+['Calm Spirit', 'NP BGG 1670 P', '#DAE5B8', 'Greens'],
+['Slight Wift', 'NP OW 1069 P', '#E4F0DC', 'Greens'],
+['Green Dash', 'NP BGG 1789 P', '#D3E5CB', 'Greens'],
+['Clear Day', 'NP OW 1072 P', '#D2E9DE', 'Greens'],
+['Clover Petal', 'NP OW 1075 P', '#E2E8CF', 'Greens'],
+['Sheer Green', 'NP BGG 1677 P', '#DEE8AA', 'Greens'],
+['Green Treat', 'NP BGG 1664 T', '#C6E098', 'Greens'],
+['Valley Green', 'NP BGG 2685 P', '#C1E6D9', 'Greens'],
+['Lake Alone', 'NP BGG 1803 P', '#C0D7CF', 'Greens'],
+['Clover Tip', 'NP BGG 1774 P', '#DCE1B8', 'Greens'],
+['Spiney Green', 'NP BGG 1689 T', '#D5DA85', 'Greens'],
+['Sprout', '1122', '#9FD395', 'Greens'],
+['Pool Party', 'NP BGG 1600 P', '#BEE9DE', 'Greens'],
+['Vantage View', 'NP BGG 1809 P', '#AFCEC7', 'Greens'],
+['Leaf', 'NP BGG 1748 P', '#D3D6B4', 'Greens'],
+['Acid Lime', 'NP BGG 1687 A', '#CACE30', 'Greens'],
+['Green Slur', 'NP BGG 1622 P', '#AAE1C8', 'Greens'],
+['Green Rhythm', 'NP BGG 1606 P', '#97DFD4', 'Greens'],
+['Misty Rain', 'NP BGG 1804 P', '#A1C1BA', 'Greens'],
+['Dried Palm', 'NP BGG 1721 T', '#D6CC86', 'Greens'],
+['Lime Time', 'NP BGG 1673 A', '#A5BC2E', 'Greens'],
+['Green Gazette', 'NP BGG 1630 T', '#8BD2A8', 'Greens'],
+['Lush', 'NP BGG 1605 T', '#62CFC1', 'Greens'],
+['River Port', 'NP BGG 1805 T', '#82ADA6', 'Greens'],
+['Patchwork', '1722', '#A39441', 'Greens'],
+['Green Tuft NP BGG', '1666', '#85BA40', 'Greens'],
+['Gazing Fields NP BGG', '1616', '#52BE95', 'Greens'],
+['Aqua Marine', '5086', '#7CCCCD', 'Greens'],
+['Raging River', '2704', '#60ACA6', 'Greens'],
+['Esparina', 'NP BGG 1750 A', '#666A4B', 'Greens'],
+['Painter\'s Leaf', 'NP BGG 1786 D', '#85A664', 'Greens'],
+['Green Barricades', 'NP BGG 1617 A', '#009767', 'Greens'],
+['Aegean Sea', 'NP BGG 1597 D', '#00A09F', 'Greens'],
+['Water Park', 'NP BGG 2705 D', '#3E8F88', 'Greens'],
+['Dark Green', 'NP AC 2119 A', '#57754A', 'Greens'],
+['Climbing Vine', 'NP BGG 1785 A', '#5D8745', 'Greens'],
+['Ultra Green', 'NP BGG 1610 A', '#007F67', 'Greens'],
+['High Trek', 'NP BGG 1596 A', '#00878C', 'Greens'],
+['Slate Crest', 'NP BGG 1807 D', '#528177', 'Greens'],
+['Soft Creek', 'NP OW 1062 P', '#D7E2DF', 'Blues'],
+['Tranquil Waters', 'NP PB 2816 P', '#BEDFE9', 'Blues'],
+['Soft Tendrils', 'NP OW 1055 P', '#D6E2EA', 'Blues'],
+['After the Rain', 'NP PB 2886 P', '#D7E2EA', 'Blues'],
+['Baby Breath', '1163', '#EAEDF9', 'Blues'],
+['Blue Trace', 'NP OW 1059 P', '#D5E6E3', 'Blues'],
+['Blue Instinct', 'NP BGG 1571 P', '#B8DCE5', 'Blues'],
+['Clear Water', '1124', '#DAE8EB', 'Blues'],
+['Misty Morning', 'NP PB 2877 P', '#D5E2E8', 'Blues'],
+['Blue Crotchet', 'NP PB 1516 P', '#BED0E4', 'Blues'],
+['Sprizzle', 'NP OW 1060 P', '#D2E3E6', 'Blues'],
+['Winning Streak', 'NP BGG 1566 P', '#A4D2E4', 'Blues'],
+['Yours Truly', 'NP PB 1530 P', '#C0D9E3', 'Blues'],
+['Lingering Blue', 'NP PB 1523 P', '#C1D7E2', 'Blues'],
+['Blue Sachet', 'NP PB 2885 P', '#ABC8E5', 'Blues'],
+['Seabreeze', '1126', '#A5D5D9', 'Blues'],
+['Blue Jive', 'NP BGG 1573 P', '#98D1DF', 'Blues'],
+['Sailor\'s Cap', 'NP PB 2850 P', '#B8D3E2', 'Blues'],
+['Bosco Blue', 'NP PB 1524 P', '#A8CBE1', 'Blues'],
+['Blue Aura', 'NP PB 1529 P', '#ADC5DC', 'Blues'],
+['Basic Blue', 'NP BGG 1580 P', '#95D4DB', 'Blues'],
+['Blue Star', 'NP PB 2819 T', '#57AECE', 'Blues'],
+['Blue Tune', 'NP PB 1545 P', '#A9C9DC', 'Blues'],
+['Blue Monday', 'NP PB 1549 T', '#8FBBD6', 'Blues'],
+['Blue Petals', 'NP PB 2863 T', '#95B2C9', 'Blues'],
+['Ocean Calm', 'NP BGG 1583 D', '#0094AA', 'Blues'],
+['Blue Spell', 'NP BGG 1570 T', '#65ADCE', 'Blues'],
+['Jewel Blue', '1197', '#72B0D5', 'Blues'],
+['Barbara Blue', 'NP PB 1525 T', '#70A7D2', 'Blues'],
+['Andorra Blue', 'NP PB 2864 D', '#779AB7', 'Blues'],
+['Navajo Turquoise', 'NP BGG 1589 A', '#007C8C', 'Blues'],
+['Nautical Blue', '1548', '#4081A8', 'Blues'],
+['Glitzy Blue', 'NP PB 2840 D', '#4AA0CF', 'Blues'],
+['Hidden Blue', 'NP PB 2851 D', '#6598BE', 'Blues'],
+['jraduation Robe NP PB', '2888', '#507093', 'Blues'],
+['Courtyard Green', 'NP BGG 1806 A', '#3B736B', 'Blues'],
+['Ultra Blue', 'NP PB 1547 A', '#296081', 'Blues'],
+['True Blue', 'NP PB 1534 D', '#1E84BF', 'Blues'],
+['Founder Blue', 'NP PB 1527 D', '#387DB8', 'Blues'],
+['Cosmic Navy', '3133', '#3D5476', 'Blues'],
+['Wuthering Heights', 'NP BGG 2738 A', '#426D73', 'Blues'],
+['Pad', 'NP PB 1540 A', '#325774', 'Blues'],
+['Liberty Blue', 'NP PB 1533 A', '#0065A9', 'Blues'],
+['Porcelain Blue', 'NP PB 1526 A', '#1B508E', 'Blues'],
+['Tremont Blue', 'NP PB 1519 A', '#224B89', 'Blues'],
+['Velvet Touch', 'NP OW 1051 P', '#DBDCDF', 'Purples'],
+['Verbena Bloom', 'NP PB 2965 P', '#E3DBE0', 'Purples'],
+['Light Laurels', 'NP OW 1043 P', '#E9DDDF', 'Purples'],
+['Sparkling Water', 'NP OW 2151 P', '#EAE8E8', 'Purples'],
+['Secret Smile', 'NP PB 2979 P', '#F2EAEA', 'Purples'],
+['Artistic Flair', 'NP PB 2918 P', '#D7DCE5', 'Purples'],
+['Early Bird', 'NP PB 1446 P', '#CFCEDD', 'Purples'],
+['Indigo Mist', '1129', '#ECE4F1', 'Purples'],
+['Orchidee', 'NP PB 2966 P', '#EFE7EA', 'Purples'],
+['Hello Heather', 'NP PB 2969 P', '#EDE4E5', 'Purples'],
+['Apparition', 'NP PB 1488 P', '#C6CBD9', 'Purples'],
+['Light Cadence', 'NP PB 1440 P', '#C4BAD3', 'Purples'],
+['Pale Pansy', 'NP PB 1411 P', '#D3C6D5', 'Purples'],
+['Josette', 'NP OW 1044 P', '#E5DADE', 'Purples'],
+['Mauve Dignity', 'NP PB 2983 P', '#E5D9DB', 'Purples'],
+['Royal Mist', 'NP PB 1474 P', '#BCBED7', 'Purples'],
+['Mental Note', 'NP PB 2949 P', '#B9B4D0', 'Purples'],
+['Artpiece', 'NP PB 1410 P', '#DFCEE0', 'Purples'],
+['Kind Words', 'NP N 1935 P', '#D7CBCF', 'Purples'],
+['Sugar Berry', 'NP R 2294 P', '#E0D0D0', 'Purples'],
+['Ash Purple', '1494', '#ABB7D6', 'Purples'],
+['Dear Diary', '1475', '#B1B2D6', 'Purples'],
+['Twirling Ribbon', 'NP PB 1426 P', '#CBB2C0', 'Purples'],
+['Little Girl\'s Dream', 'NP N 3332 P', '#D0C7CA', 'Purples'],
+['Iris Pink', 'NP R 1327 P', '#DFC3D1', 'Purples'],
+['Lady Di', 'NP PB 1476 T', '#8E93C2', 'Purples'],
+['Millenia', 'NP PB 1444 P', '#ACA6C6', 'Purples'],
+['Chata Phlox', 'NP PB 1398 P', '#C8ADC3', 'Purples'],
+['Soft Chant', 'NP N 1930 T', '#B5AAB5', 'Purples'],
+['Flickering Pink', 'NP R 1320 P', '#E7C1DA', 'Purples'],
+['Nigara Nights', 'NP PB 1486 T', '#7586BD', 'Purples'],
+['Royal Touch', '2950', '#938EB3', 'Purples'],
+['Pure Addiction', '1420', '#9C6691', 'Purples'],
+['Long Finale', 'NP N 1931 T', '#8C7D88', 'Purples'],
+['Fairy Lights NPR', '1339', '#D193AB', 'Purples'],
+['Blue Triumph', 'NP PB 1485 D', '#5365A3', 'Purples'],
+['Harvest Dance', 'NP PB 1443 D', '#7267A1', 'Purples'],
+['Harmonious Purple', '1175', '#7D4977', 'Purples'],
+['Pitter Patter', 'NP N 1933 D', '#7C6E79', 'Purples'],
+['Pink Bouquet', 'NP R 1332 T', '#BB779C', 'Purples'],
+['Deep Trance', 'NP PB 1477 A', '#3E4585', 'Purples'],
+['Sultan Blue', 'NP PB 1456 A', '#50407E', 'Purples'],
+['Iris Bouquet', 'NP PB 1400 A', '#602D5E', 'Purples'],
+['Rumours', 'NP N 1932 A', '#574753', 'Purples'],
+['Rose Velvet', 'NP R 1338 D', '#B16881', 'Purples'],
+['Angel Pink', '1162', '#FBF1F2', 'Pinks & reds'],
+['Pink Touch', 'NP R 2288 P', '#F6EDED', 'Pinks & reds'],
+['Wings of Love', 'NP R 2355 P', '#F0E6E3', 'Pinks & reds'],
+['White Peony', 'NP OW 1034 P', '#F1E6E3', 'Pinks & reds'],
+['Soft Nougat', 'NP R 2379 P', '#F7EDE4', 'Pinks & reds'],
+['Restful', 'NP OW 1042 P', '#F5E6E6', 'Pinks & reds'],
+['Sweet Wreath', 'NP OW 1041 P', '#F7E4E2', 'Pinks & reds'],
+['Snowbush Rose', 'NP OW 1039 P', '#F3E1DA', 'Pinks & reds'],
+['Penelope Pink', 'NP OW 1038 P', '#EFE0D8', 'Pinks & reds'],
+['Sugar Pink', 'NP OW 1033 P', '#F3E5DB', 'Pinks & reds'],
+['Sweet Deal', 'NP R 1306 P', '#F1DAE3', 'Pinks & reds'],
+['Rose Thoughts', 'NP R 2320 P', '#F1DFE0', 'Pinks & reds'],
+['Home Sweet Home', 'NP R 1271 P', '#F9DCD7', 'Pinks & reds'],
+['Felicia Rose', 'NP OW 1040 P', '#F1DCD6', 'Pinks & reds'],
+['ink Puff', 'NP OW 1028 P', '#F5E4D4', 'Pinks & reds'],
+['Too Shy', 'NP R 1313 P', '#EFD3E2', 'Pinks & reds'],
+['Blusher', 'NP R 1292 P', '#F5CBD8', 'Pinks & reds'],
+['Pink Passionfruit', 'NP R 2338 P', '#F9DBD8', 'Pinks & reds'],
+['Sweet Dreams', 'NP R 1257 P', '#F6DCD0', 'Pinks & reds'],
+['Beauty Cream', 'NP R 2380 P', '#F6DACE', 'Pinks & reds'],
+['Wild Flower', 'NP R 2282 P', '#F2CADF', 'Pinks & reds'],
+['Sweethearts', 'NP R 1293 P', '#F4B9CF', 'Pinks & reds'],
+['Zinnia Scent', 'NP R 1284 P', '#F7C1C7', 'Pinks & reds'],
+['Gypsy Song', 'NP R 1272 P', '#F9D1CD', 'Pinks & reds'],
+['Spring Song', '1258', '#F7C4B7', 'Pinks & reds'],
+['Pink Berret', 'NP R 1311 P', '#EBB2D3', 'Pinks & reds'],
+['Bubblegum Pink', 'NP R 1294 T', '#E186AA', 'Pinks & reds'],
+['Rose Shade', 'NP R 1342 P', '#ECB7BE', 'Pinks & reds'],
+['Candy Shoppe', 'NP R 1276 P', '#FDBFBE', 'Pinks & reds'],
+['Corallina', 'NP R 1262 T', '#F89E90', 'Pinks & reds'],
+['Pink Rally', 'NP R 1304 T', '#E69DC5', 'Pinks & reds'],
+['Exotic Bloom', 'NP R 1296 D', '#D46487', 'Pinks & reds'],
+['Zinnia Scarlet', '1282', '#E16B7B', 'Pinks & reds'],
+['Strawberry Ice', '1266', '#F39895', 'Pinks & reds'],
+['Princess NPR', '1268', '#E66A68', 'Pinks & reds'],
+['Love', '8115', '#9B6283', 'Pinks & reds'],
+['Mauve Pink', '1182', '#B87C88', 'Pinks & reds'],
+['Crowned Ruby', 'NP R 2331 D', '#BB626F', 'Pinks & reds'],
+['Coral Expression', 'NP R 1275 D', '#E36A6D', 'Pinks & reds'],
+['Talk Of The Town', 'NP AC 2070 A', '#CF3D41', 'Pinks & reds'],
+['Pizazz', 'NP AC 2081 A', '#AC4570', 'Pinks & reds'],
+['Red Earth', '3168', '#67393B', 'Pinks & reds'],
+['Renaissance Red', 'NP R 2332 A', '#9A3B4A', 'Pinks & reds'],
+['Knockout Red', 'NP R 1281 A', '#BC3642', 'Pinks & reds'],
+['Red', 'NP R 1274 A', '#BA3742', 'Pinks & reds'],
+['Ivory Stone', 'NP OW 2193 P', '#F4E9DA', 'Yellows & oranges'],
+['Loving Touch', 'NP YO 2440 P', '#F9E9D1', 'Yellows & oranges'],
+['Ray of Hope', 'NP YO 2486 P', '#F3E5C6', 'Yellows & oranges'],
+['Sun Glint', 'NP OW 1013 P', '#F1EDD4', 'Yellows & oranges'],
+['Lemon Zest', 'NP YO 2523 P', '#F2F0D6', 'Yellows & oranges'],
+['Porcelain', '1154', '#FBE9D1', 'Yellows & oranges'],
+['Silent Bliss', 'NP YO 1166 P', '#F0DCBE', 'Yellows & oranges'],
+['Silky Veil', 'NP YO 1137 P', '#F5E6BC', 'Yellows & oranges'],
+['Daisy White', 'NP OW 1014 P', '#F1EAD0', 'Yellows & oranges'],
+['Spirited Away', 'NP YO 2491 P', '#F5EBCE', 'Yellows & oranges'],
+['Fun House', 'NP YO 2441 P', '#F8E1C2', 'Yellows & oranges'],
+['Young Banana', 'NP YO 1159 P', '#F6E1B5', 'Yellows & oranges'],
+['Softly Lit', 'NP YO 1138 P', '#F7E2AA', 'Yellows & oranges'],
+['Summer\'s Day', 'NP YO 2488 P', '#F1E9C4', 'Yellows & oranges'],
+['Ixora', 'NP YO 1095 P', '#F1E6BB', 'Yellows & oranges'],
+['Little Cupcakes', 'NP YO 1222 P', '#FDDDC9', 'Yellows & oranges'],
+['Sheer Chiffon', 'NP YO 1167 P', '#F8DCB4', 'Yellows & oranges'],
+['Gold Dust', 'NP YO 1146 P', '#F7DDA3', 'Yellows & oranges'],
+['At the Beach', 'NP YO 2492 P', '#F7E8BF', 'Yellows & oranges'],
+['Slight Embrace', 'NP YO 1103 P', '#F2E8A8', 'Yellows & oranges'],
+['Soft Cushion', 'NP YO 1223 P', '#FED0B6', 'Yellows & oranges'],
+['Energetic Bruce', 'NP YO 2466 P', '#F7E0B4', 'Yellows & oranges'],
+['Yellow Pinafore', 'NP YO 1153 P', '#FAD79B', 'Yellows & oranges'],
+['Lemon Yellow', 'NP YO 1090 P', '#F4E5B0', 'Yellows & oranges'],
+['Potenitilla', 'NP YO 1108 T', '#F4E684', 'Yellows & oranges'],
+['Apricot Buds', 'NP YO 1217 T', '#F8AC91', 'Yellows & oranges'],
+['Happy Day', 'NP YO 1192 P', '#FECC96', 'Yellows & oranges'],
+['Perk Me Up', 'NP YO 1161 T', '#FECC74', 'Yellows & oranges'],
+['Morning Dawn', 'NP YO 1139 P', '#F7DD92', 'Yellows & oranges'],
+['Glory Yellow', 'NP YO 1129 T', '#F9DD7E', 'Yellows & oranges'],
+['Tribal Art', 'NP YO 1226 D', '#F7835C', 'Yellows & oranges'],
+['Apricot Flower', 'NP YO 1199 T', '#F9B778', 'Yellows & oranges'],
+['Zing', '8117', '#F0B069', 'Yellows & oranges'],
+['Deep Marigolds', 'NP AC 2054 A', '#FEBB00', 'Yellows & oranges'],
+['Sunlight', '1190', '#FDD33F', 'Yellows & oranges'],
+['Orange Trainers', 'NP YO 2396 D', '#F37D66', 'Yellows & oranges'],
+['Sedona Stone', 'NP YO 1240 T', '#DE9370', 'Yellows & oranges'],
+['Golden Charmer', 'NP YO 1191 D', '#FEA343', 'Yellows & oranges'],
+['Field Daisy', 'NP YO 1184 D', '#FEAD3E', 'Yellows & oranges'],
+['Circus Top', 'NP YO 1134 A', '#FCC400', 'Yellows & oranges'],
+['Watermelon Lolly', 'NP R 2369 A', '#CC584F', 'Yellows & oranges'],
+['Disco Beat', 'NP YO 1211 A', '#EB6730', 'Yellows & oranges'],
+['Orange Bedder', 'NP YO 1198 D', '#F89847', 'Yellows & oranges'],
+['Leap of Faith', 'NP YO 1190 A', '#FE952D', 'Yellows & oranges'],
+['Golden Dome', 'NP YO 1149 D', '#FEBE36', 'Yellows & oranges'],
+['Shocking Yellow', 'NP AC 2049 A', '#EFD200', 'Accent'],
+['Orange Bouquet', 'NP AC 2062 A', '#F88928', 'Accent'],
+['Fast Car', 'NP AC 2076 A', '#C14565', 'Accent'],
+['Blue Lighting', 'NP AC 2098 A', '#1662A2', 'Accent'],
+['Colleen Green', 'NP AC 2116 A', '#60AB48', 'Accent'],
+['Jester Yellow', 'NP AC 2050 A', '#F0BF29', 'Accent'],
+['So Orange', 'NP AC 2064 A', '#E57736', 'Accent'],
+['Fascination', 'NP R 1295 A', '#BB486D', 'Accent'],
+['Fluid Blue', 'NP AC 2101 A', '#1E5B8D', 'Accent'],
+['Faraway', 'NP AC 2111 A', '#288E53', 'Accent'],
+['Yellow Blaze', 'NP AC 2053 A', '#ECB127', 'Accent'],
+['Ripe Tomatoes', 'NP AC 2067 A', '#E06937', 'Accent'],
+['Pink Floss', 'NP AC 2080 A', '#BA4A76', 'Accent'],
+['Blue Mercury', 'NP AC 2099 A', '#32548B', 'Accent'],
+['reek Legend', 'NP AC 2113 A', '#007B5D', 'Accent'],
+['Gold', 'NP YO 1169 D', '#D29E55', 'Accent'],
+['Copper Oak', 'NP YO 2419 A', '#B55C36', 'Accent'],
+['Vivid Violet', 'NP AC 2082 A', '#A24773', 'Accent'],
+['Cobalt Blue', 'NP AC 2100 A', '#465785', 'Accent'],
+['Impressions', 'NP AC 2114 A', '#31684B', 'Accent'],
+['Caramel Twirl', 'NP AC 2140 A', '#AD6D46', 'Accent'],
+['Hot Shot', 'NP AC 2069 A', '#D0493F', 'Accent'],
+['Raging Pink', 'NP R 1302 A', '#9A4063', 'Accent'],
+['Far and Beyond', 'NP AC 3433 A', '#3B4964', 'Accent'],
+['areen Gable', 'NP BGG 1813 A', '#31797E', 'Accent'],
+['Brunette', 'NP R 1365 A', '#9C5346', 'Accent'],
+['Cotillion Red', 'NP AC 2071 A', '#B73E39', 'Accent'],
+['Irish Charm', 'NP AC 2079 A', '#71435A', 'Accent'],
+['Deep Faith', 'NP AC 2093 A', '#4B4963', 'Accent'],
+['Gray Slate', 'NP N 3040 D', '#666A64', 'Accent'],
+['Fertile Earth NP AC', '2145', '#89493E', 'Accent'],
+['Red Apples', '2075', '#A04444', 'Accent'],
+['Marmalade Rush', '2085', '#733D74', 'Accent'],
+['Sweet Augberine', '3422', '#564553', 'Accent'],
+['Midnight Runner', '3399', '#6A6462', 'Accent'],
+['Fortune Cookie', 'NP AC 2133 A', '#7D5C48', 'Accent'],
+['Alpha Red', 'NP AC 2072 A', '#A33A46', 'Accent'],
+['Purple Charm', 'NP AC 2090 A', '#585381', 'Accent'],
+['Ash of Volcano', 'NP AC 3446 A', '#534942', 'Accent'],
+['(unnamed)', 'NP AC 2134 A', '#694C44', 'Accent'],
+['Natural Highlights', 'NP AC 2136 A', '#655447', 'Accent'],
+['Rosy Dreams', 'NP R 1344 A', '#864145', 'Accent'],
+['Rhapsody', 'NP AC 2094 A', '#484C79', 'Accent'],
+['Dark Exploration', 'NP AC 3448 A', '#4F4542', 'Accent'],
+['Legacy Brown', 'NP AC 3443 A', '#58403D', 'Accent']];
+// catalogue-backed groups: picking a catalogue item loads its swatch texture
+const PAINTG=['wLiving','wTV','wMaster','wBed1','wBed2','wKitchen','ceil'];
+const CAT={counter:STONE,splash:STONE,vinyl:VINYL},BRAND={counter:'Aximus',splash:'Aximus',vinyl:'Floor Atelier'};PAINTG.forEach(g=>{CAT[g]=NIPPON;BRAND[g]='Nippon'}),catOf=(g,h)=>CAT[g]&&CAT[g].find(x=>x[2]===h),STEX={};
+let texQ=null;
+function withTex(cb){if(window.TEX)return cb();if(!texQ){texQ=[];const sc=document.createElement('script');sc.src='tex.js';sc.onload=()=>{const q=texQ;texQ=null;q.forEach(f=>f())};sc.onerror=()=>console.warn('stone textures failed to load');document.head.appendChild(sc)}texQ.push(cb)}
+// vinyl laid as real tiles/planks: [length m, width m, per row, rows, stagger, joint darkness]; each piece samples a random patch of the swatch
+const VLAY={AC0:[.935,.457,4,8,'half',.22],AC23:[1.524,.23,3,16,'rand',.14],AT:[1.22,.179,3,20,'rand',.14]};
+const layKey=c=>c.startsWith('AC23')?'AC23':c.startsWith('AC0')?'AC0':c.startsWith('AT')?'AT':null;
+function layVinyl(x,img){const [L,Wd,nc,nr,st,ja]=VLAY[layKey(x[1])],ppm=512,Lx=L*nc,Lz=Wd*nr,cv=document.createElement('canvas');cv.width=Math.round(Lx*ppm);cv.height=Math.round(Lz*ppm);const g=cv.getContext('2d');
+ let seed=[...x[1]].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+ const sp=320/x[4],tw=L*sp,th=Wd*sp,k=Math.min(1,img.width/tw,img.height/th),sw=tw*k,sh=th*k,dw=L*ppm,dh=Wd*ppm;
+ for(let r=0;r<nr;r++){const off=st==='half'?(r%2)*L/2:rnd()*L,src=[];for(let i=0;i<nc;i++)src.push([rnd()*(img.width-sw),rnd()*(img.height-sh),rnd()<.5?-1:1,rnd()<.5?-1:1,(rnd()-.5)*.08]);
+  for(let i=-1;i<=nc;i++){const q=src[(i%nc+nc)%nc],x0=(i*L-off)*ppm,y0=r*Wd*ppm;
+   g.save();g.translate(x0+dw/2,y0+dh/2);g.scale(q[2],q[3]);g.drawImage(img,q[0],q[1],sw,sh,-dw/2,-dh/2,dw,dh);g.restore();
+   g.fillStyle=q[4]>0?`rgba(255,255,255,${q[4]})`:`rgba(0,0,0,${-q[4]})`;g.fillRect(x0,y0,dw,dh);
+   g.strokeStyle=`rgba(40,30,20,${ja})`;g.lineWidth=2;g.strokeRect(x0+1,y0+1,dw-2,dh-2)}}
+ const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/Lx,1/Lz);t.anisotropy=8;return t}
+function stoneTex(x,cb){const c=x[1];if(STEX[c])return cb(STEX[c]);withTex(()=>{if(!TEX[c])return;new THREE.TextureLoader().load(TEX[c],t=>{
+ if(x[4]&&layKey(c))t=layVinyl(x,t.image);else{t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=x[4]?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;if(x[4])t.repeat.set(1/x[4],1/x[4]);t.anisotropy=8}
+ STEX[c]=t;cb(t)})})}
+const CHIPS=['#FFFFFF','#F4F1EA','#ECE4D4','#E8DCC0','#DCCFB5','#CFC9C1','#BDB5A9','#9E968A','#C9B7A8','#B89F8A','#D9C3B0','#A9B39A','#8E9B86','#B8946A','#8A6A4E','#5E4433','#A65B3F','#3B3733'];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let state=Object.assign({},DEF,LS.get('bto3d.colors',{}));
+let mine=LS.get('bto3d.schemes',{});
+
+const cv=document.getElementById('cv'),stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+scene.background=lin('#d6e4ec');
+const cam=new THREE.PerspectiveCamera(70,1,0.05,200);
+cam.rotation.order='YXZ';
+
+const M={},GR={},PICK=[],COL=[],LABELS=[];
+const mk=(g,o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.88,metalness:0},o||{}));if(g)m.userData.g=g;return m};
+const FX={};const F=(h,o)=>FX[h+JSON.stringify(o||{})]||(FX[h+JSON.stringify(o||{})]=mk(null,Object.assign({color:lin(h)},o||{})));
+for(const g of GROUPS)M[g[1]]=mk(g[1]);
+for(const g of ['robe','vanity','bathVan'])GR[g]=mk(g);
+const NICHE=mk('tall',{emissive:lin('#3a2a14')});
+const EXT=F('#e9e6e0'),TOP=F('#8b857c'),GLASS=mk(null,{color:lin('#cfe3ee'),transparent:true,opacity:.28,roughness:.1}),FRAME=F('#2d2b29'),WF=F('#6b6560');
+const FLUTE=mk(null,{color:lin('#e4e2dc'),transparent:true,opacity:.62,roughness:.3});
+
+function canvasTex(draw,size){const c=document.createElement('canvas');c.width=c.height=size||256;draw(c.getContext('2d'),c.width);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.userData={c};return t}
+const tileTex=()=>canvasTex((g,s)=>{g.fillStyle='#fff';g.fillRect(0,0,s,s);for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.025})`;g.fillRect(Math.random()*s,Math.random()*s,3,3)}g.fillStyle='#c9c6c0';g.fillRect(0,0,s,2);g.fillRect(0,0,2,s)});
+M.floor.map=tileTex();M.bathFloor.map=tileTex();
+FLUTE.map=canvasTex((g,s)=>{for(let x=0;x<s;x+=8){const gr=g.createLinearGradient(x,0,x+8,0);gr.addColorStop(0,'#bdbdbd');gr.addColorStop(.5,'#fff');gr.addColorStop(1,'#c9c9c9');g.fillStyle=gr;g.fillRect(x,0,8,s)}});
+const terra=canvasTex(()=>{},512);M.foyer.map=terra;
+const LTEX={
+ cement:canvasTex((g,s)=>{g.fillStyle='#fff';g.fillRect(0,0,s,s);for(let i=0;i<160;i++){const x=Math.random()*s,y=Math.random()*s,r=20+Math.random()*60,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(90,80,70,${.012+Math.random()*.022})`);gr.addColorStop(1,'rgba(90,80,70,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.05})`;g.fillRect(Math.random()*s,Math.random()*s,1.5,1.5)}},512),
+ trav:canvasTex((g,s)=>{g.fillStyle='#fff';g.fillRect(0,0,s,s);for(let i=0;i<70;i++){const y=Math.random()*s,h=1+Math.random()*7;g.fillStyle=`rgba(120,95,60,${.04+Math.random()*.1})`;g.fillRect(0,y,s,h)}for(let i=0;i<120;i++){g.fillStyle='rgba(80,60,40,.12)';g.fillRect(Math.random()*s,Math.random()*s,4+Math.random()*16,1.5)}},512),
+ fabric:canvasTex((g,s)=>{g.fillStyle='#fff';g.fillRect(0,0,s,s);for(let i=0;i<s;i+=3){g.fillStyle=`rgba(0,0,0,${.03+Math.random()*.03})`;g.fillRect(i,0,1,s);g.fillRect(0,i,s,1)}},256)};
+function drawTerra(hex){const c=terra.userData.c,g=c.getContext('2d'),s=c.width,n=4,t=s/n,base=new THREE.Color(hex);
+ g.fillStyle='#cdbfae';g.fillRect(0,0,s,s);
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=.86+((i*7+j*3)%5)*.04,col=base.clone().multiplyScalar(k);g.fillStyle='#'+col.getHexString();g.fillRect(i*t+2,j*t+2,t-4,t-4);
+  g.fillStyle=`rgba(0,0,0,${.04+((i+j)%3)*.02})`;g.fillRect(i*t+2+t*.3,j*t+2+t*.2,t*.3,t*.5)}
+ g.fillStyle='#ead9bf';for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){g.beginPath();g.moveTo(i*t,j*t-t*.16);g.lineTo(i*t+t*.16,j*t);g.lineTo(i*t,j*t+t*.16);g.lineTo(i*t-t*.16,j*t);g.fill()}
+ terra.needsUpdate=true}
+
+function add(m,pick){scene.add(m);if(pick!==false)PICK.push(m);return m}
+function box(x1,x2,y1,y2,z1,z2,mat,solid){const a=Math.min(x1,x2),b=Math.max(x1,x2),c=Math.min(z1,z2),d=Math.max(z1,z2);
+ const m=new THREE.Mesh(new THREE.BoxGeometry(b-a,y2-y1,d-c),mat);m.position.set((a+b)/2,(y1+y2)/2,(c+d)/2);add(m);if(solid)COL.push([a,b,c,d]);return m}
+function plane(x1,z1,x2,z2,y,mat,tile,down){const g=new THREE.PlaneGeometry(x2-x1,z2-z1);g.rotateX(down?Math.PI/2:-Math.PI/2);g.translate((x1+x2)/2,y,(z1+z2)/2);
+ if(tile){const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/tile,p.getZ(i)/tile)}
+ return add(new THREE.Mesh(g,mat))}
+function vplane(ax,c,a0,a1,y0,y1,mat){const g=new THREE.PlaneGeometry(a1-a0,y1-y0);const m=new THREE.Mesh(g,mat);
+ if(ax==='z+'||ax==='z-'){m.position.set((a0+a1)/2,(y0+y1)/2,c);if(ax==='z-')m.rotation.y=Math.PI}else{m.position.set(c,(y0+y1)/2,(a0+a1)/2);m.rotation.y=ax==='x+'?Math.PI/2:-Math.PI/2}return add(m)}
+function rounded(pts,rad,y0,y1,mat,solid){const s=new THREE.Shape(),n=pts.length;
+ const u=(p,q)=>{const dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz);return[dx/l,dz/l]};
+ for(let i=0;i<n;i++){const p=pts[i],r=rad[i]||0;
+  if(!r){i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]);continue}
+  const d1=u(p,pts[(i-1+n)%n]),d2=u(p,pts[(i+1)%n]),a=[p[0]+d1[0]*r,p[1]+d1[1]*r],b=[p[0]+d2[0]*r,p[1]+d2[1]*r];
+  i?s.lineTo(a[0],-a[1]):s.moveTo(a[0],-a[1]);s.quadraticCurveTo(p[0],-p[1],b[0],-b[1])}
+ const g=new THREE.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:14});const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.y=y0;add(m);
+ if(solid){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);COL.push([Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)])}return m}
+// thin strips on a cabinet face: ax 'x'|'z' is the face normal axis, c face coord, s outward sign
+function strip(ax,c,s,a0,a1,y0,y1,mat){const cc=c+s*.002;ax==='x'?box(cc-.003,cc+.003,y0,y1,a0,a1,mat):box(a0,a1,y0,y1,cc-.003,cc+.003,mat)}
+function doors(ax,c,s,a0,a1,y0,y1,n,splits,mat){const w=.009;for(let i=1;i<n;i++){const a=a0+i*(a1-a0)/n;strip(ax,c,s,a-w/2,a+w/2,y0,y1,mat)}for(const y of splits||[])strip(ax,c,s,a0,a1,y-w/2,y+w/2,mat)}
+
+// ---------- walls ----------
+const W=k=>k==='ext'?EXT:M[k];
+function wall(x1,z1,x2,z2,t,sd,ops){
+ const hor=z1===z2,c=hor?z1:x1,a0=hor?x1:z1,a1=hor?x2:z2,A=W(sd[0]),B=W(sd[1]);
+ const mats=hor?[A,A,TOP,TOP,B,A]:[B,A,TOP,TOP,A,A];
+ const piece=(p,q,y0,y1,solid)=>{if(q-p<.001||y1-y0<.001)return;hor?box(p,q,y0,y1,c-t/2,c+t/2,mats,solid):box(c-t/2,c+t/2,y0,y1,p,q,mats,solid)};
+ const pane=(p,q,y0,y1,mat,dz,solid)=>hor?box(p,q,y0,y1,c-dz,c+dz,mat,solid):box(c-dz,c+dz,y0,y1,p,q,mat,solid);
+ let cur=a0;
+ for(const [a,b,y0,y1,k] of (ops||[]).sort((u,v)=>u[0]-v[0])){
+  piece(cur,a,0,H,true);piece(a,b,0,y0,true);piece(a,b,y1,H,false);cur=b;
+  if(k==='w'){pane(a,b,y0,y1,GLASS,.01,true);const h=y1-y0,f=.035;for(const x of [a,a+(b-a)/3-f/2,a+2*(b-a)/3-f/2,b-f])pane(x,x+f,y0,y1,WF,.03);for(const y of [y0,y0+h*.24,y1-h*.2-f,y1-f])pane(a,b,y,y+f,WF,.03)}
+  // 3-panel sliding door, fluted glass in slim dark frames; panel 3 parked behind panel 2 so the east third is open
+  if(k==='s3'){const p=(b-a+.08)/3,f=.03;[[a,-.03],[a+p-.04,0],[a+p-.04,.03]].forEach(([x,d])=>{const pb=(p0,p1,q0,q1,mat,th,solid)=>hor?box(p0,p1,q0,q1,c+d-th,c+d+th,mat,solid):box(c+d-th,c+d+th,q0,q1,p0,p1,mat,solid);
+   pb(x+f,x+p-f,f,y1-f,FLUTE,.006,true);pb(x,x+f,0,y1,FRAME,.012);pb(x+p-f,x+p,0,y1,FRAME,.012);pb(x,x+p,0,f,FRAME,.012);pb(x,x+p,y1-f,y1,FRAME,.012)});
+   pane(a,b,y1-.02,y1,FRAME,.05)}
+  if(k==='main')pane(a,b,0,y1,M.mainDoor,.03,true);
+  if(k&&k[0]==='d'){const s=k[1]==='+'?1:-1,w=b-a,h0=k[2]==='b'?b-.04:a;
+   hor?box(h0,h0+.04,0,y1-.02,c+s*t/2,c+s*(t/2+w),M.door):box(c+s*t/2,c+s*(t/2+w),0,y1-.02,h0,h0+.04,M.door)}
+ }
+ piece(cur,a1,0,H,true)}
+
+// exterior + structure (metres; x east, z south, origin = plan top-left)
+wall(0,1.53,5.75,1.53,.2,['ext','wLiving'],[[.45,2.05,.45,2.2,'w'],[2.55,3.85,.45,2.2,'w']]);
+wall(0,1.53,0,6.75,.2,['ext','wTV']);
+wall(0,6.75,0,8.55,.2,['ext','ext']);
+wall(5.75,0,5.75,1.53,.2,['ext','wBed2']);
+wall(5.75,1.53,5.75,3.7,.15,['wLiving','wBed2']);
+wall(5.75,0,8.6,0,.2,['ext','wBed2'],[[6.4,7.9,.5,2.2,'w']]);
+wall(8.6,0,11.565,0,.2,['ext','wBed1'],[[9.5,11.0,.5,2.2,'w']]);
+wall(11.565,0,14.815,0,.2,['ext','wMaster'],[[12.4,13.9,.5,2.2,'w']]);
+wall(14.815,0,14.815,4.8,.2,['wMaster','ext']);
+wall(8.6,0,8.6,3.7,.1,['wBed2','wBed1']);
+wall(11.565,0,11.565,3.7,.1,['wBed1','wMaster']);
+wall(5.75,3.7,8.6,3.7,.1,['wBed2','wLiving'],[[5.9,8.45,0,2.1,'s3']]);
+wall(8.6,3.7,10.3,3.7,.1,['wBed1','wLiving'],[[8.75,9.6,0,2.1,'d-b']]);
+wall(10.3,3.7,11.565,3.7,.1,['wBed1','wMaster']);
+wall(10.3,3.7,10.3,4.8,.1,['wLiving','wMaster'],[[3.8,4.65,0,2.1,'d+']]);
+wall(8.6,4.8,10.3,4.8,.15,['wLiving','wBath'],[[8.8,9.6,0,2.1,'d+']]);
+wall(10.3,4.8,13.4,4.8,.15,['wMaster','wBath'],[[11.55,12.35,0,2.1,'d+b']]);
+wall(13.4,4.8,14.815,4.8,.2,['wMaster','ext']);
+wall(8.6,4.8,8.6,6.9,.2,['wLiving','wBath']);
+wall(10.85,4.8,10.85,6.9,.1,['wBath','wBath']);
+wall(13.4,4.8,13.4,6.9,.15,['wBath','ext']);
+wall(8.6,6.9,10.2,6.9,.15,['wBath','wYard']);
+wall(10.2,6.9,13.4,6.9,.15,['wBath','ext'],[[11.6,12.3,1.4,2.1,'w']]);
+wall(10.2,6.9,10.2,9.6,.15,['wKitchen','ext']);
+wall(8.6,9.6,10.2,9.6,.2,['wKitchen','ext'],[[8.8,10.0,.9,2.3,'w']]);
+wall(4.45,9.6,8.6,9.6,.2,['wKitchen','ext']);
+wall(4.525,6.6,4.525,9.6,.15,['wLiving','wKitchen']);
+wall(4.45,6.6,5.44,6.6,.1,['wLiving','wKitchen']);
+wall(0,6.65,2.6,6.65,.2,['wLiving','ext']);
+wall(2.65,6.55,2.65,8.55,.2,['ext','wLiving']);
+wall(2.6,8.5,4.6,8.5,.2,['wLiving','ext'],[[2.9,3.9,0,2.1,'main']]);
+// kitchen / service yard fluted glass sliding doors
+for(let z=6.9;z<9.5;z+=.65){box(8.585,8.615,0,H,z+.02,z+.63,FLUTE,true);box(8.58,8.62,0,H,z,z+.025,FRAME);}
+box(8.58,8.62,0,H,9.48,9.5,FRAME);
+box(5.44,8.6,2.35,H,6.4,6.65,M.ceil);// beam over kitchen opening
+// floors + ceiling
+plane(-.1,-.1,14.9,9.7,0,M.vinyl,1);// vinyl everywhere, tiled zones laid over it
+plane(4.525,6.6,8.6,9.6,.002,M.floor,.6);plane(8.6,6.9,10.2,9.6,.002,M.floor,.6);plane(0,6.65,2.65,8.55,.002,M.floor,.6);
+plane(2.75,6.0,4.45,8.4,.003,M.foyer,1.2);
+plane(8.7,4.875,10.8,6.825,.003,M.bathFloor,.6);
+plane(10.9,4.875,13.325,6.825,.003,M.bathFloor,.6);
+const ceil=plane(-.1,-.1,14.9,9.7,H,M.ceil,0,true);
+
+// ---------- carpentry ----------
+const T=M.trim;
+// foyer tall cabinet: L wraps from living side into foyer, curved corner, lit niche
+rounded([[4.0,6.15],[5.44,6.15],[5.44,6.55],[4.45,6.55],[4.45,8.4],[4.0,8.4]],[.28],0,2.58,M.tall,true);
+doors('x',4.0,-1,6.45,8.4,.04,2.58,4,[2.0],T);
+doors('z',6.15,-1,4.28,5.44,.04,2.58,2,[2.0],T);
+box(3.996,4.0,1.0,1.45,7.45,7.95,NICHE);box(3.993,3.999,1.42,1.44,7.47,7.93,F('#ffd9a0',{emissive:lin('#ffcf8a')}));
+// living tall cabinet along shelter wall, wraps round the curved corner into the foyer and hides the shelter door
+rounded([[.1,6.15],[3.1,6.15],[3.1,8.0],[2.75,8.0],[2.75,6.55],[.1,6.55]],[0,.28],0,2.58,M.tall,true);
+doors('z',6.15,-1,.1,2.82,.04,2.58,5,[2.0],T);
+doors('x',3.1,1,6.43,8.0,.04,2.58,3,[2.0],T);
+// dining peninsula + sideboard
+// dining carpentry with sintered stone tops (same stone as kitchen countertop)
+{const P1=[[5.44,6.15],[6.92,6.15],[6.92,6.55],[5.44,6.55]],R1=[0,.06,.06],P2=[[8.05,4.95],[8.5,4.95],[8.5,6.55],[8.05,6.55]],R2=[.22];
+ rounded(P1,R1,0,.995,M.dining,true);rounded(P1,R1,.995,1.02,M.counter);
+ rounded(P2,R2,0,.875,M.dining,true);rounded(P2,R2,.875,.9,M.counter)}
+doors('x',8.05,-1,5.17,6.55,.06,.88,3,[],T);
+// kitchen
+box(4.6,8.45,0,.1,8.95,9.5,M.kBase,true);box(4.6,8.45,.1,.87,8.9,9.5,M.kBase);box(4.6,8.47,.87,.9,8.87,9.5,M.counter);
+box(4.6,5.2,0,.87,8.3,8.9,M.kBase,true);box(4.6,5.23,.87,.9,8.3,8.9,M.counter);
+doors('z',8.9,-1,5.2,6.4,.1,.87,2,[],T);doors('z',8.9,-1,6.4,6.95,.1,.87,1,[.36,.6],T);doors('z',8.9,-1,7.55,8.45,.1,.87,2,[],T);
+doors('x',5.2,1,8.3,8.9,.1,.87,1,[],T);
+box(6.95,7.55,.1,.86,8.885,9.5,F('#b9b7b3',{metalness:.5,roughness:.35}));// dishwasher
+box(7.65,8.25,.895,.905,9.0,9.38,F('#1d1d1d'));// sink
+box(5.6,6.3,.9,.92,9.0,9.4,F('#141414',{roughness:.3}));// hob
+box(4.62,5.38,0,1.85,7.5,8.28,F('#ece5d8',{roughness:.4}),true);// fridge
+box(4.6,5.2,1.95,2.58,7.5,8.3,M.kUpper);box(4.6,5.2,0,2.58,6.68,7.5,M.kBase,true);
+doors('x',5.2,1,6.68,7.5,.04,2.58,2,[2.0],T);
+box(4.6,8.45,1.5,2.58,9.15,9.5,M.kUpper);box(4.6,4.95,1.5,2.58,8.3,9.15,M.kUpper);
+doors('z',9.15,-1,4.95,8.45,1.5,2.58,7,[],T);
+box(5.6,6.3,1.45,1.5,9.05,9.5,F('#1a1a1a'));// hood
+box(4.95,8.45,1.49,1.5,9.14,9.16,F('#ffd9a0',{emissive:lin('#ffcf8a')}));
+vplane('z-',9.497,4.6,8.45,.9,1.5,M.splash);vplane('x+',4.603,8.3,9.5,.9,1.5,M.splash);
+// master bedroom wardrobe (L), vanity desk
+rounded([[14.1,2.85],[14.71,2.85],[14.71,4.7],[12.4,4.7],[12.4,4.1],[14.1,4.1]],[],0,2.58,M.robe,true);
+doors('x',14.1,-1,2.85,4.1,.04,2.58,2,[2.1],GR.robe);doors('z',4.1,-1,12.4,14.1,.04,2.58,3,[2.1],GR.robe);
+rounded([[12.7,2.86],[14.1,2.86],[14.1,3.3],[12.7,3.3]],[.2,0,0,.2],0,.76,M.vanity,true);
+doors('z',3.3,1,13.2,14.1,.3,.72,1,[.5],GR.vanity);
+// bathroom vanities
+box(8.75,9.65,.28,.82,6.3,6.825,M.bathVan,true);doors('z',6.3,-1,8.75,9.65,.3,.82,2,[],GR.bathVan);box(8.75,9.65,.82,.85,6.28,6.825,F('#f1eeea'));
+box(10.925,11.45,.28,.82,4.95,5.8,M.bathVan,true);doors('x',11.45,1,4.95,5.8,.3,.82,2,[],GR.bathVan);box(10.925,11.47,.82,.85,4.95,5.8,F('#f1eeea'));
+box(12.5,12.6,0,1.1,5.65,6.825,F('#d9cfc2'),true);box(12.53,12.57,1.1,2.0,5.65,6.825,GLASS,true);box(12.53,12.57,0,2.0,4.875,4.9,GLASS);// shower half wall + glass
+box(13.29,13.32,1.85,1.88,5.6,6.0,F('#9a9590',{metalness:.7,roughness:.3}));vplane('x-',13.322,6.0,6.6,1.1,1.45,F('#8f8578'));// rain shower arm, niche
+vplane('z-',6.82,8.8,9.6,1.1,1.9,F('#cfd6d8',{metalness:.6,roughness:.08}));
+vplane('x+',10.928,4.9,5.85,.85,2.25,F('#b9734f'));vplane('x+',10.933,5.0,5.75,1.15,1.95,F('#cfd6d8',{metalness:.6,roughness:.08}));
+
+// ---------- furniture (fixed colours) ----------
+const SOFA=F('#e6ddcf'),WHITE=F('#f4f2ee'),MARBLE=F('#e2dbd1',{roughness:.4}),DARK=F('#2a2826'),CHAIR=F('#6d6964');
+box(2.85,3.6,0,.42,1.75,4.7,SOFA,true);box(3.38,3.6,.42,.85,1.75,4.7,SOFA);box(2.1,2.85,0,.42,1.75,2.4,SOFA,true);box(2.85,3.6,.42,.62,1.75,1.95,SOFA);box(2.85,3.6,.42,.62,4.5,4.7,SOFA);
+box(1.35,2.15,0,.38,3.2,4.4,MARBLE,true);
+box(.1,.55,0,.32,2.4,4.95,MARBLE,true);box(.11,.16,1.0,1.92,2.85,4.45,DARK);
+box(.15,.5,0,2.5,1.64,1.7,F('#d9c7a9'));box(3.9,4.3,0,2.5,1.64,1.7,F('#d9c7a9'));
+box(5.75,6.5,.72,.76,4.85,6.15,MARBLE,true);box(6.05,6.2,0,.72,5.1,5.9,DARK);
+for(const [x,z,s] of [[5.42,5.2,1],[5.42,5.8,1],[6.83,5.2,-1],[6.83,5.8,-1]]){box(x-.22,x+.22,.44,.5,z-.22,z+.22,CHAIR);box(s>0?x-.24:x+.18,s>0?x-.18:x+.24,.5,.85,z-.22,z+.22,CHAIR);box(x-.2,x+.2,0,.44,z-.02,z+.02,DARK)}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.014,8,48),F('#111',{emissive:lin('#2a2418')}));ring.rotation.x=Math.PI/2.3;ring.position.set(6.12,1.85,5.5);add(ring,false);
+// master bed
+box(12.0,14.1,.004,.01,.55,2.55,F('#8d867c'));
+box(12.55,14.55,0,.42,.78,2.32,F('#cfc8bd'),true);box(12.6,14.5,.42,.6,.8,2.3,F('#d6cbbb'));box(14.5,14.62,0,1.15,.72,2.38,F('#c8c3bb'));
+box(14.15,14.6,0,.5,.3,.72,WHITE,true);box(14.15,14.6,0,.5,2.38,2.8,WHITE,true);
+box(12.0,12.4,0,2.5,.17,.23,F('#d9c7a9'));box(13.9,14.3,0,2.5,.17,.23,F('#d9c7a9'));
+// toilets
+for(const [x0,x1,z,s] of [[10.2,10.8,5.5,1],[10.925,11.525,6.25,-1]]){const tk=s>0?[x1-.2,x1]:[x0,x0+.2];box(tk[0],tk[1],.38,.82,z-.22,z+.22,WHITE,true);box(x0+(s>0?0:.2),x1-(s>0?.2:0),0,.42,z-.18,z+.18,WHITE,true)}
+
+// room labels (dollhouse)
+function label(t,x,z){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='600 54px "Hanken Grotesk",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(t).width+44;g.fillStyle='rgba(18,18,18,.85)';g.fillRect(256-w/2,22,w,84);g.fillStyle='#fff';g.fillText(t,256,66);
+ const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(2.6,.65,1);s.position.set(x,H+.7,z);s.renderOrder=9;s.visible=false;scene.add(s);LABELS.push(s)}
+[['Living',2.2,3.6],['Dining',6.6,5.2],['Foyer',3.4,7.6],['Kitchen',6.6,8.0],['Master bedroom',13.1,1.9],['Bedroom 1',10.0,1.8],['Bedroom 2',7.2,1.8],['Common bath',9.7,5.9],['Master bath',12.1,5.9],['Service yard',9.4,8.3],['Shelter',1.3,7.6]].forEach(a=>label(...a));
+
+// ---------- lights ----------
+const hemi=new THREE.HemisphereLight(0xffffff,0xb9ab95,.62);scene.add(hemi);
+const amb=new THREE.AmbientLight(0xffffff,.18);scene.add(amb);
+const sun=new THREE.DirectionalLight(0xffffff,.32);sun.position.set(-6,10,-8);scene.add(sun);
+const PL=[[2.5,4],[6.4,5.5],[8,4.2],[6.6,8],[3.4,7.4],[13,2.4],[10,1.8],[7.2,1.8],[9.7,5.8],[12.1,5.8],[9.4,8.2]].map(([x,z])=>{const l=new THREE.PointLight(0xffffff,.32,6,1.2);l.position.set(x,H-.25,z);scene.add(l);return l});
+let warm=false,bright=1;
+function lights(){const pc=warm?0xffc98f:0xfff7ec;PL.forEach(l=>{l.color.setHex(pc);l.intensity=(warm?.55:.32)*bright});hemi.intensity=(warm?.38:.62)*bright;hemi.color.setHex(warm?0xffe2c0:0xffffff);sun.intensity=(warm?0:.32)*bright;amb.intensity=.18*bright;scene.background=lin(warm?'#3b4656':'#d6e4ec');stage.style.background=warm?'#3b4656':'#d6e4ec'}
+
+// stone UVs in metres: image 1.0 m across, 2.5 m along the run
+scene.updateMatrixWorld(true);
+scene.traverse(o=>{if(!o.isMesh||(o.material!==M.counter&&o.material!==M.splash))return;const p=o.geometry.attributes.position,n=o.geometry.attributes.normal,uv=o.geometry.attributes.uv,v=new THREE.Vector3(),w=new THREE.Vector3(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);w.fromBufferAttribute(n,i).applyMatrix3(nm);
+  if(Math.abs(w.y)>.5)uv.setXY(i,v.z,v.x/2.5);else if(Math.abs(w.x)>.5)uv.setXY(i,v.y,v.z/2.5);else uv.setXY(i,v.y,v.x/2.5)}uv.needsUpdate=true});
+
+// ---------- colours ----------
+function setColor(g,hex,quiet){hex=hex.toUpperCase();state[g]=hex;
+ if(g==='foyer'){drawTerra(hex);M.foyer.color.setRGB(1,1,1)}else M[g].color.copy(lin(hex));
+ if(GR[g])GR[g].color.copy(lin(hex)).multiplyScalar(.62);
+ if(LAMG.includes(g)){const l=lamOf(hex),t=l&&l[3]?LTEX[l[3]]:null;if(M[g].map!==t){M[g].map=t;M[g].needsUpdate=true}}
+ if(CAT[g]){const x=catOf(g,hex);if(M[g].map){M[g].map=null;M[g].needsUpdate=true}
+  if(x&&CAT[g]!==NIPPON)stoneTex(x,t=>{if(state[g]!==hex)return;M[g].map=t;M[g].color.setRGB(1,1,1);M[g].needsUpdate=true})}
+ if(g==='tall')NICHE.color.copy(lin(hex)).multiplyScalar(.7);
+ if(!quiet){LS.set('bto3d.colors',state);syncUI(g)}}
+function applyAll(o){for(const k in DEF)setColor(k,o[k]||DEF[k],true);LS.set('bto3d.colors',state);syncUI()}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sel=null;
+const secs=[...new Set(GROUPS.map(g=>g[0]))];
+$('groups').innerHTML=secs.map(s=>`<h3>${s}</h3>`+GROUPS.filter(g=>g[0]===s).map(g=>`<div class="row" data-g="${g[1]}"><label for="c-${g[1]}">${g[2]}<small class="lam" id="l-${g[1]}"></small></label><input type="color" id="c-${g[1]}" data-g="${g[1]}"><input class="hex" id="h-${g[1]}" data-g="${g[1]}" maxlength="7" aria-label="${g[2]} hex"></div>`).join('')).join('');
+$('chips').innerHTML=CHIPS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
+function syncUI(only){for(const k of only?[only]:Object.keys(DEF)){const l=lamOf(state[k]),x=catOf(k,state[k]);$('l-'+k).textContent=l?'Lamitak '+l[0]+' '+l[1]:x?BRAND[k]+' '+x[0]+' '+x[1]:'';$('c-'+k).value=state[k].toLowerCase();if(document.activeElement!==$('h-'+k))$('h-'+k).value=state[k]}
+ if(sel){$('lamSel').value=lamOf(state[sel])?state[sel]:'';$('stoneSel').value=catOf(sel,state[sel])?state[sel]:'';$('selC').value=state[sel].toLowerCase();if(document.activeElement!==$('selH'))$('selH').value=state[sel]}
+ const cur=Object.entries(PRESETS).find(([n,p])=>Object.keys(DEF).every(k=>(p[k]||DEF[k])===state[k]));
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('cur',!!cur&&b.dataset.p===cur[0]))}
+function select(g,scroll){sel=g;$('selRow').hidden=false;$('lamSel').hidden=!LAMG.includes(g);$('stoneSel').hidden=!CAT[g];if(CAT[g])fillCat(g);$('selName').textContent=NAME[g];$('selNote').textContent='';
+ document.querySelectorAll('.row').forEach(r=>r.classList.toggle('on',r.dataset.g===g));
+ const r=document.querySelector(`.row[data-g="${g}"]`);if(scroll&&r)r.scrollIntoView({block:'nearest',behavior:'smooth'});
+ const m=M[g];m.emissive.setRGB(.22,.2,0);setTimeout(()=>m.emissive.setRGB(0,0,0),380);syncUI(g)}
+const okHex=v=>/^#?[0-9a-f]{6}$/i.test(v.trim());
+const fixHex=v=>'#'+v.trim().replace('#','');
+$('groups').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)select(r.dataset.g)});
+$('groups').addEventListener('input',e=>{const g=e.target.dataset.g;if(!g)return;if(e.target.type==='color')setColor(g,e.target.value);else if(okHex(e.target.value))setColor(g,fixHex(e.target.value))});
+$('selC').addEventListener('input',e=>{if(sel)setColor(sel,e.target.value)});
+$('selH').addEventListener('input',e=>{if(sel&&okHex(e.target.value))setColor(sel,fixHex(e.target.value))});
+$('chips').addEventListener('click',e=>{const c=e.target.dataset.c;if(c&&sel)setColor(sel,c)});
+$('lamSel').innerHTML='<option value="">Lamitak laminate…</option><optgroup label="Your samples">'+LAM.filter(l=>l[4]).map(l=>`<option value="${l[2]}">${l[0]} · ${l[1]}</option>`).join('')+'</optgroup><optgroup label="Other Lamitak">'+LAM.filter(l=>!l[4]).map(l=>`<option value="${l[2]}">${l[0]} · ${l[1]}</option>`).join('')+'</optgroup>';
+$('lamSel').addEventListener('change',e=>{if(sel&&e.target.value)setColor(sel,e.target.value)});
+function fillCat(g){const L=CAT[g];$('stoneSel').setAttribute('aria-label',BRAND[g]);$('stoneSel').innerHTML=`<option value="">${BRAND[g]} ${L===VINYL?'vinyl':L===NIPPON?'paint colour':'sintered stone'}…</option>`+[...new Set(L.map(x=>x[3]))].map(gp=>`<optgroup label="${gp}">`+L.filter(x=>x[3]===gp).map(x=>`<option value="${x[2]}">${x[0]} · ${x[1]}</option>`).join('')+'</optgroup>').join('');$('stoneSel').value=catOf(g,state[g])?state[g]:''}
+$('stoneSel').addEventListener('change',e=>{if(sel&&e.target.value)setColor(sel,e.target.value)});
+$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-p="${n}">${n}</button>`).join('');
+$('presets').addEventListener('click',e=>{const p=e.target.dataset.p;if(p)applyAll(PRESETS[p])});
+function drawMine(){$('mine').innerHTML=Object.keys(mine).map(n=>`<span><button data-m="${esc(n)}">${esc(n)}</button><button data-x="${esc(n)}" aria-label="Delete ${esc(n)}">✕</button></span>`).join('')}
+$('sbtn').addEventListener('click',()=>{const n=$('sname').value.trim()||('Scheme '+(Object.keys(mine).length+1));mine[n]=Object.assign({},state);LS.set('bto3d.schemes',mine);$('sname').value='';drawMine()});
+$('sname').addEventListener('keydown',e=>{if(e.key==='Enter')$('sbtn').click()});
+$('mine').addEventListener('click',e=>{const m=e.target.dataset.m,x=e.target.dataset.x;if(m&&mine[m])applyAll(mine[m]);if(x){delete mine[x];LS.set('bto3d.schemes',mine);drawMine()}});
+$('reset').addEventListener('click',()=>applyAll({}));
+$('copy').addEventListener('click',async()=>{const txt=secs.map(s=>s+'\n'+GROUPS.filter(g=>g[0]===s).map(g=>{const l=lamOf(state[g[1]]),x=catOf(g[1],state[g[1]]);return `  ${g[2]}: ${l?'Lamitak '+l[0]+' ('+l[1]+') ':x?BRAND[g[1]]+' '+x[0]+' ('+x[1]+') ':''}${state[g[1]]}`}).join('\n')).join('\n');
+ const o=$('out');o.value=txt;try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy colour list',1500)}catch(err){o.hidden=false;o.select()}});
+$('lb').addEventListener('input',e=>{bright=+e.target.value;lights()});
+$('lDay').addEventListener('click',()=>{warm=false;$('lDay').classList.add('on');$('lEve').classList.remove('on');lights()});
+$('lEve').addEventListener('click',()=>{warm=true;$('lEve').classList.add('on');$('lDay').classList.remove('on');lights()});
+$('tog').addEventListener('click',()=>{document.body.classList.toggle('hide');setTimeout(resize,30)});
+
+// ---------- navigation ----------
+const ROOMS=[['Foyer',3.4,8.15,0],['Living',4.2,3.2,1.85],['Dining',2.4,4.95,-1.78],['Kitchen',6.6,6.95,Math.PI],['Master',11.85,2.0,-Math.PI/2],['Master wardrobe',11.0,4.3,-1.25],['Bedroom 1',10.1,3.0,0],['Bedroom 2',7.2,3.0,0],['Common bath',9.25,5.2,Math.PI],['Master bath',12.4,5.0,2.2]];
+$('rooms').innerHTML=ROOMS.map((r,i)=>`<button data-i="${i}">${r[0]}</button>`).join('');
+let mode='walk',px=3.4,pz=8.15,yaw=0,pitch=-.32;
+const orb={th:-.35,ph:.78,r:17,tx:7.4,tz:4.8};
+$('rooms').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;go(+i)});
+const slug=n=>n.toLowerCase().replace(/ /g,'-');
+function go(i){const r=ROOMS[i];setMode('walk');px=r[1];pz=r[2];yaw=r[3];pitch=i===0?-.32:-.08;history.replaceState(null,'','#'+slug(r[0]))}
+function fromHash(){const h=location.hash.slice(1);if(h==='dollhouse')return setMode('doll');const i=ROOMS.findIndex(r=>slug(r[0])===h);if(i>=0)go(i)}
+addEventListener('hashchange',fromHash);
+function setMode(m){mode=m;$('mWalk').classList.toggle('on',m==='walk');$('mDoll').classList.toggle('on',m==='doll');ceil.visible=m==='walk';LABELS.forEach(l=>l.visible=m==='doll');cam.fov=m==='walk'?70:42;cam.updateProjectionMatrix()}
+$('mWalk').addEventListener('click',()=>setMode('walk'));$('mDoll').addEventListener('click',()=>{setMode('doll');history.replaceState(null,'','#dollhouse')});
+const hit=(x,z)=>{const r=.2;for(const b of COL)if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true;return false};
+const keys={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+const padK={};document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();padK[k]=1});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>padK[k]=0))});
+const ptr=new Map();let drag=null,pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,moved:0};if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mode==='doll'&&pinch)orb.r=Math.min(30,Math.max(5,orb.r*pinch/d));pinch=d;if(drag)drag.moved=99;return}
+ if(!drag)return;drag.moved+=Math.abs(dx)+Math.abs(dy);
+ if(mode==='walk'){yaw+=dx*.0045;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*.0045))}else{orb.th-=dx*.006;orb.ph=Math.max(.12,Math.min(1.45,orb.ph-dy*.006))}});
+const end=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;if(drag&&drag.moved<6&&ptr.size===0)pick(e);if(ptr.size===0)drag=null};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);drag=null});
+cv.addEventListener('wheel',e=>{if(mode!=='doll')return;e.preventDefault();orb.r=Math.min(30,Math.max(5,orb.r*(1+e.deltaY*.001)))},{passive:false});
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function cast(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);return ray.intersectObjects(PICK).filter(h=>h.object.visible&&h.object.material!==GLASS)}
+function pick(e){const h=cast(e)[0];if(!h)return;const m=Array.isArray(h.object.material)?h.object.material[h.face.materialIndex]:h.object.material;
+ if(m.userData.g)select(m.userData.g,true);else{sel=null;document.querySelectorAll('.row').forEach(r=>r.classList.remove('on'));$('selRow').hidden=true;$('selName').textContent='Furniture or fixture';$('selNote').textContent='fixed colour, not editable'}}
+cv.addEventListener('dblclick',e=>{if(mode!=='doll')return;const h=cast(e).find(h=>h.point.y<.05);if(h){setMode('walk');px=h.point.x;pz=h.point.z;pitch=-.05}});
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+const clock=new THREE.Clock();
+function loop(){const dt=Math.min(clock.getDelta(),.05);
+ if(mode==='walk'){let f=(keys.w||keys.arrowup||padK.f?1:0)-(keys.s||keys.arrowdown||padK.b?1:0),s=(keys.d||padK.r?1:0)-(keys.a||padK.l?1:0);
+  if(keys.arrowleft||keys.q)yaw+=1.8*dt;if(keys.arrowright||keys.e)yaw-=1.8*dt;
+  if(f||s){const sp=(keys.shift?3:1.5)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const nx=px+(fx*f+rx*s)*sp,nz=pz+(fz*f+rz*s)*sp;
+   const stuck=hit(px,pz);if(stuck||!hit(nx,pz))px=nx;if(stuck||!hit(px,nz))pz=nz}
+  cam.position.set(px,EYE,pz);cam.rotation.set(pitch,yaw,0)}
+ else{cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,0,orb.tz)}
+ renderer.render(scene,cam);requestAnimationFrame(loop)}
+
+applyAll(state);drawMine();lights();setMode('walk');fromHash();resize();loop();
+setTimeout(()=>{$('hint').style.opacity=0},9000);
+}
+</script>
+</body>
+</html>
